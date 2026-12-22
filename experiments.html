@@ -173,39 +173,39 @@ tbody tr:last-child td { border-bottom: 0; }
 
 <section class="card" id="overview">
   <h2>Three experiments on one chain of citations</h2>
-  <p class="q">Astrobiology draws on biology, but does it cite biology the way biologists do? We follow citations two steps out from the astrobiology journals and compare the two steps.</p>
+  <p class="q">Does astrobiology cite biology the way biology cites itself? We compare two citation steps: A → B1 and B1 → B2.</p>
   <div class="chain" id="chain"></div>
   <ol class="summary" id="summary"></ol>
 </section>
 
 <section class="card" id="exp1">
   <h2>1 · Citation age</h2>
-  <p class="q">Does astrobiology cite older biology than biology itself cites?</p>
-  <p class="sub">Citation age = year of the citing paper minus year of the cited work. Price index = share of citations that are at most 5 years old.</p>
-  <div class="filters"><span id="f1label">Biology side</span>
+  <p class="q">Does astrobiology cite older biology than biology cites?</p>
+  <p class="sub">Citation age = citing year − cited year. Price index = share of citations aged ≤ 5 years.</p>
+  <div class="filters"><span id="f1label">B1 → B2 uses</span>
     <div class="seg" role="group" aria-labelledby="f1label" id="bioFilter"></div></div>
   <div class="tiles" id="tiles1"></div>
 
-  <h3>How old the cited biology is</h3>
-  <p class="sub">Share of citations at each age, up to 40 years.</p>
-  <div class="legend"><span><i class="key line k1"></i>Astrobiology papers citing biology (A → B1)</span><span><i class="key line k2"></i><span id="lg2"></span></span></div>
+  <h3>Distribution of citation age</h3>
+  <p class="sub">Share of citations at each age, 0 to 40 years.</p>
+  <div class="legend"><span><i class="key line k1"></i>A → B1 (astrobiology citing biology)</span><span><i class="key line k2"></i><span id="lg2"></span></span></div>
   <div class="chart" id="ageChart"></div>
   <p class="caption" id="ageNote"></p>
-  <details><summary>Show the numbers</summary><div class="tablewrap" id="ageTable"></div></details>
+  <details><summary>Data table</summary><div class="tablewrap" id="ageTable"></div></details>
 
-  <h3>Astrobiology's citations, by field of the cited work</h3>
-  <p class="sub">Price index of what the astrobiology papers cite in each field. The dashed line is biology citing biology.</p>
+  <h3>Price index by field of the cited work</h3>
+  <p class="sub">Citations from A, grouped by the field of the cited work. Dashed line: B1 → B2.</p>
   <div class="chart" id="fieldChart"></div>
   <p class="finding" id="finding1"></p>
-  <details><summary>Show every comparison as a table</summary><div class="tablewrap" id="table1"></div></details>
+  <details><summary>All comparisons</summary><div class="tablewrap" id="table1"></div></details>
 </section>
 
 <section class="card" id="exp2">
   <h2>2 · Most-cited works</h2>
-  <p class="q">Are the biology works astrobiology cites most the same ones biology cites most?</p>
-  <p class="sub">Score = share of the citing papers that cite the work: of the A papers citing any biology work (left), of the B1 works citing any biology work (right).</p>
+  <p class="q">Do astrobiology and biology cite the same biology works most?</p>
+  <p class="sub">Score = share of citing papers that cite the work. Left: A papers citing ≥ 1 B1 work. Right: B1 works citing ≥ 1 B2 work.</p>
   <div class="tiles" id="tiles2"></div>
-  <div class="filters"><span id="f2label">Show the top</span><div class="seg" role="group" aria-labelledby="f2label" id="topFilter"></div></div>
+  <div class="filters"><span id="f2label">Top</span><div class="seg" role="group" aria-labelledby="f2label" id="topFilter"></div></div>
   <div class="lists" id="lists2"></div>
   <!-- the sentence about what kind of works lead each list is written by hand: re-read the lists after a new run -->
   <p class="finding" id="finding2"></p>
@@ -213,14 +213,14 @@ tbody tr:last-child td { border-bottom: 0; }
 
 <section class="card" id="exp3">
   <h2>3 · First author's field</h2>
-  <p class="q">Do astrobiology papers led by non-biologists cite older biology than those led by biologists?</p>
-  <p class="sub">A papers split by the main field of the first author's own journal publications. Dots are the Price index, lines its 95% interval.</p>
+  <p class="q">Do non-biologist first authors cite older biology?</p>
+  <p class="sub">A split by the first author's main field. Dot: Price index. Line: 95% CI.</p>
   <div class="tiles" id="tiles3"></div>
   <div class="chart" id="groupChart"></div>
   <p class="finding" id="finding3"></p>
-  <details><summary>Show as a table</summary><div class="tablewrap" id="table3"></div></details>
-  <h3>Biology works each group cites most</h3>
-  <p class="sub">Score = share of the group's papers (those citing any biology work) that cite the work. Uses the "Show the top" setting above.</p>
+  <details><summary>Data table</summary><div class="tablewrap" id="table3"></div></details>
+  <h3>Top B1 works by first-author group</h3>
+  <p class="sub">Score = share of the group's papers citing ≥ 1 B1 work. Length follows the "Top" setting above.</p>
   <div class="lists" id="lists3"></div>
 </section>
 
@@ -229,11 +229,11 @@ tbody tr:last-child td { border-bottom: 0; }
   <dl id="methodList"></dl>
   <h3>Not done yet</h3>
   <ul>
-    <li>Restricting to one topic (prebiotic chemistry).</li>
-    <li>Classifying papers in multidisciplinary journals by what they cite, instead of by their OpenAlex topic.</li>
-    <li>Keeping only the core fields (biology, chemistry, physics) and comparing every author-field and cited-field pair.</li>
-    <li>A co-citation network of the biology works (VOSviewer).</li>
-    <li>Significance tests beyond the bootstrap intervals shown here.</li>
+    <li>Topic restriction: prebiotic chemistry.</li>
+    <li>Multidisciplinary journals classified by their references.</li>
+    <li>Core fields only (biology, chemistry, physics), for every author-field and cited-field pair.</li>
+    <li>Co-citation network (VOSviewer).</li>
+    <li>Significance tests beyond the bootstrap CIs.</li>
   </ul>
 </section>
 </div>
@@ -262,7 +262,7 @@ function el(tag, attrs, ...kids) {
 const num = n => n.toLocaleString('en-US');
 const pct = (x, d = 1) => (100 * x).toFixed(d) + '%';
 const years = x => (Number.isInteger(x) ? String(x) : x.toFixed(1));
-const ci = r => `${pct(r['Price index 95% CI low'])} to ${pct(r['Price index 95% CI high'])}`;
+const ci = r => `${(100 * r['Price index 95% CI low']).toFixed(1)}–${pct(r['Price index 95% CI high'])}`;
 const price = r => r['Price index (<=5 y)'];
 const median = r => r['Median age (years)'];
 
@@ -301,29 +301,28 @@ function tile(label, value, unit, note, key) {
   return el('div', {class: 'tile'}, el('div', {class: 'label'}, key ? el('i', {class: 'key ' + key}) : null, el('span', {text: label})),
     el('div', {class: 'value'}, value, unit ? el('small', {text: unit}) : null), note ? el('div', {class: 'note', text: note}) : null);
 }
-const bioLabel = () => state.bio === 'b1_b2' ? 'Biology works citing biology (B1 → B2)' : `Biology works of ${RECENT} citing biology (B1 → B2)`;
+const bioLabel = () => state.bio === 'b1_b2' ? 'B1 → B2 (biology citing biology)' : `B1 → B2 (biology citing biology), B1 of ${RECENT}`;
 
 // ---- overview
 function renderOverview() {
   const [from, to] = DATA.period;
-  $('lead').textContent = `Papers published online ${from} to ${to} in ${DATA.meta.journals.join(' and ')}, the biology they cite, and the biology that cites in turn. Generated ${DATA.site.generated}.`;
+  $('lead').textContent = `${DATA.meta.journals.join(' and ')}. Papers published online ${from} to ${to}. Generated ${DATA.site.generated}.`;
   $('dl').href = DATA.download;
   const set = (name, n, what) => el('div', {class: 'set'}, el('div', {class: 'name', text: name}), el('div', {class: 'n', text: num(n)}), el('div', {class: 'what', text: what}));
   const arrow = (n, what) => el('div', {class: 'arrow'}, el('b', {text: '→'}), `${num(n)} ${what}`);
   $('chain').replaceChildren(
     set('A · astrobiology papers', C['A papers'], Object.entries(C['A papers by journal']).map(([j, n]) => `${j}: ${n}`).join(' · ')),
     arrow(K.a_b1.Citations, 'citations'),
-    set('B1 · biology works A cites', C['B1 works'], `works in biology journals, cited by ${num(C['A papers citing >= 1 B1'])} of the A papers`),
+    set('B1 · biology works A cites', C['B1 works'], `in biology journals · cited by ${num(C['A papers citing >= 1 B1'])} A papers`),
     arrow(C['B1 -> B2 citations'], 'citations'),
-    set('B2 · biology works B1 cites', C['B2 works'], `works in biology journals, cited by ${num(C['B1 works citing >= 1 B2'])} of the B1 works`));
+    set('B2 · biology works B1 cites', C['B2 works'], `in biology journals · cited by ${num(C['B1 works citing >= 1 B2'])} B1 works`));
   const a = K.a_b1, b = K.b1_b2, br = K.b1_b2_recent, ov = DATA['2 Top-list overlap'], g = DATA['3 First-author groups'].filter(r => r.Cited.startsWith('biology'));
   const li = (title, text) => el('li', null, el('b', {text: title + ' '}), text);
   $('summary').replaceChildren(
-    li('Citation age.', `Astrobiology cites older biology than biology does: median age ${years(median(a))} years against ${years(median(b))}, ` +
-      `and ${pct(price(a), 0)} of citations within 5 years against ${pct(price(b), 0)} (${pct(price(br), 0)} for biology works of the same years, ${RECENT}).`),
-    li('Most-cited works.', `The two top lists barely overlap: ${ov[0]['Top 10: works in both']} of the top 10 and ${ov[0]['Top 30: works in both']} of the top 30 are on both.`),
-    li("First author's field.", `No clear difference: ${pct(price(g[0]), 0)} of the biology citations of biologist-led papers are within 5 years, ` +
-      `against ${pct(price(g[1]), 0)} for the others, and the intervals overlap.`));
+    li('Citation age.', `Median: ${years(median(a))} years (A → B1) vs ${years(median(b))} years (B1 → B2). ` +
+      `Within 5 years: ${pct(price(a), 0)} vs ${pct(price(b), 0)}; ${pct(price(br), 0)} for B1 works of ${RECENT}.`),
+    li('Most-cited works.', `Top-10 overlap: ${ov[0]['Top 10: works in both']} works. Top-30 overlap: ${ov[0]['Top 30: works in both']} works.`),
+    li("First author's field.", `A → B1 within 5 years: ${pct(price(g[0]), 0)} (biology first author) vs ${pct(price(g[1]), 0)} (non-biology). The 95% CIs overlap.`));
 }
 
 // ---- experiment 1
@@ -372,44 +371,45 @@ function fieldChart(host, rows, ref) {
     svg.append(el('text', {class: 'rowlabel', x: narrow ? m.l : lab - 8, y: narrow ? y0 + 14 : by + 11, 'text-anchor': narrow ? 'start' : 'end', text: r.name}));
     svg.append(el('path', {d: `M${m.l} ${by}h${w - 4}a4 4 0 0 1 4 4v${h - 8}a4 4 0 0 1 -4 4h${-(w - 4)}z`, style: 'fill:var(--s1)'}));
     svg.append(el('text', {class: 'val', x: m.l + w + 6, y: by + 11, text: pct(price(r.row))}));
-    svg.append(hover(el('rect', {class: 'hit', x: 0, y: y0, width: W, height: rowH}), () => `Astrobiology papers citing ${r.name}`, () => [
-      {value: pct(price(r.row)), name: `of citations within 5 years (95% interval ${ci(r.row)})`},
-      {value: years(median(r.row)) + ' years', name: 'median citation age'},
+    svg.append(hover(el('rect', {class: 'hit', x: 0, y: y0, width: W, height: rowH}), () => `A → ${r.name}`, () => [
+      {value: pct(price(r.row)), name: `within 5 years (95% CI ${ci(r.row)})`},
+      {value: years(median(r.row)) + ' years', name: 'median age'},
       {value: num(r.row.Citations), name: `citations from ${num(r.row['Citing papers'])} papers`}]));
   });
   svg.append(el('line', {class: 'ref', x1: x(price(ref)), x2: x(price(ref)), y1: m.t - 6, y2: Ht - m.b}),
-    el('text', {x: x(price(ref)), y: m.t - 12, 'text-anchor': x(price(ref)) > W - 150 ? 'end' : 'middle', text: `Biology citing biology: ${pct(price(ref))}`}));
+    el('text', {x: x(price(ref)), y: m.t - 12, 'text-anchor': x(price(ref)) > W - 150 ? 'end' : 'middle', text: `B1 → B2: ${pct(price(ref))}`}));
   host.replaceChildren(svg);
 }
 
 function renderExp1() {
   const a = K.a_b1, b = K[state.bio], hb = H[state.bio];
-  seg($('bioFilter'), [['b1_b2', 'All B1 works'], ['b1_b2_recent', `B1 works published ${RECENT}`]], () => state.bio, v => { state.bio = v; });
+  seg($('bioFilter'), [['b1_b2', 'All B1 works'], ['b1_b2_recent', `B1 works of ${RECENT}`]], () => state.bio, v => { state.bio = v; });
   $('lg2').textContent = bioLabel();
   $('tiles1').replaceChildren(
-    tile('Astrobiology citing biology: median age', years(median(a)), 'years', `middle half ${years(a.Q1)} to ${years(a.Q3)} years`, 'k1'),
-    tile('Biology citing biology: median age', years(median(b)), 'years', `middle half ${years(b.Q1)} to ${years(b.Q3)} years`, 'k2'),
-    tile('Astrobiology citing biology: within 5 years', pct(price(a)), '', `95% interval ${ci(a)}`, 'k1'),
-    tile('Biology citing biology: within 5 years', pct(price(b)), '', `95% interval ${ci(b)}`, 'k2'));
-  lineChart($('ageChart'), [{color: 's1', key: 'k1', short: 'astrobiology citing biology', shares: H.a_b1.shares},
-    {color: 's2', key: 'k2', short: 'biology citing biology', shares: hb.shares}]);
-  $('ageNote').textContent = `Not shown: citations older than 40 years, ${pct(H.a_b1.older)} of astrobiology's and ${pct(hb.older)} of biology's. ` +
-    `Based on ${num(a.Citations)} citations from ${num(a['Citing papers'])} astrobiology papers and ${num(b.Citations)} citations from ${num(b['Citing papers'])} biology works.`;
-  table($('ageTable'), [{name: 'Age (years)', get: r => r.i, num: true}, {name: 'Astrobiology citing biology', get: r => pct(H.a_b1.shares[r.i], 2), num: true},
+    tile('Median age · A → B1', years(median(a)), 'years', `IQR ${years(a.Q1)}–${years(a.Q3)} years`, 'k1'),
+    tile('Median age · B1 → B2', years(median(b)), 'years', `IQR ${years(b.Q1)}–${years(b.Q3)} years`, 'k2'),
+    tile('Within 5 years · A → B1', pct(price(a)), '', `95% CI ${ci(a)}`, 'k1'),
+    tile('Within 5 years · B1 → B2', pct(price(b)), '', `95% CI ${ci(b)}`, 'k2'));
+  lineChart($('ageChart'), [{color: 's1', key: 'k1', short: 'A → B1', shares: H.a_b1.shares},
+    {color: 's2', key: 'k2', short: 'B1 → B2', shares: hb.shares}]);
+  $('ageNote').textContent = `Not shown: ages over 40 years (${pct(H.a_b1.older)} of A → B1, ${pct(hb.older)} of B1 → B2). ` +
+    `A → B1: ${num(a.Citations)} citations from ${num(a['Citing papers'])} papers. B1 → B2: ${num(b.Citations)} citations from ${num(b['Citing papers'])} works.`;
+  table($('ageTable'), [{name: 'Age (years)', get: r => r.i, num: true}, {name: 'A → B1', get: r => pct(H.a_b1.shares[r.i], 2), num: true},
     {name: bioLabel(), get: r => pct(hb.shares[r.i], 2), num: true}], H.a_b1.shares.map((_, i) => ({i})));
   const fields = Object.keys(K).filter(k => k.startsWith('a_field:')).map(k => ({name: k.slice(8), row: K[k]})).sort((p, q) => price(q.row) - price(p.row));
   fieldChart($('fieldChart'), fields, b);
-  const own = K['a_field:Astrobiology'], bio = K['a_field:Biology'];
-  $('finding1').replaceChildren(el('b', {text: 'Reading. '}),
-    `Astrobiology papers cite their own field about as recently as biology cites biology (${pct(price(own), 0)} within 5 years). ` +
-    `What they cite from outside is older: ${pct(price(bio), 0)} for biology, and similar for geoscience, chemistry and physics. ` +
-    `Limiting the biology side to works of ${RECENT} narrows the gap but does not close it (${pct(price(K.b1_b2_recent), 0)}).`);
+  const f = name => pct(price(K['a_field:' + name]), 0);
+  $('finding1').replaceChildren(el('b', {text: 'Result. '}),
+    `Within-field citations are recent: A → astrobiology ${f('Astrobiology')}, B1 → B2 ${pct(price(K.b1_b2), 0)}. ` +
+    `Cross-field citations from A are older: biology ${f('Biology')}, geoscience ${f('Geoscience/planetary geo science')}, ` +
+    `chemistry ${f('Chemistry/Biochemistry')}, physics ${f('Physics')}. ` +
+    `Same-period control (B1 works of ${RECENT}): ${pct(price(K.b1_b2_recent), 0)}. The gap narrows but remains.`);
   table($('table1'), [
     {name: 'Comparison', get: r => r.Comparison}, {name: 'Citing papers', get: r => num(r['Citing papers']), num: true},
     {name: 'Citations', get: r => num(r.Citations), num: true}, {name: 'Median age', get: r => years(median(r)), num: true},
-    {name: 'Middle half', get: r => `${years(r.Q1)} to ${years(r.Q3)}`, num: true}, {name: 'Mean age', get: r => r['Mean age'].toFixed(1), num: true},
-    {name: 'Within 5 years', get: r => pct(price(r)), num: true}, {name: '95% interval', get: ci, num: true},
-    {name: 'Older than 20 years', get: r => pct(r['Citations older than 20 y']), num: true}], DATA['1 Citation age']);
+    {name: 'IQR', get: r => `${years(r.Q1)}–${years(r.Q3)}`, num: true}, {name: 'Mean age', get: r => r['Mean age'].toFixed(1), num: true},
+    {name: 'Within 5 years', get: r => pct(price(r)), num: true}, {name: '95% CI', get: ci, num: true},
+    {name: 'Over 20 years', get: r => pct(r['Citations older than 20 y']), num: true}], DATA['1 Citation age']);
 }
 
 // ---- top lists (experiments 2 and 3)
@@ -420,7 +420,7 @@ function topList(title, sub, rows, key, other, max) {
       const score = r['Score (% of citing papers)'];
       const name = r.DOI ? el('a', {href: 'https://doi.org/' + r.DOI, target: '_blank', rel: 'noopener', text: r.Title || r.DOI}) : el('span', {text: r.Title || '(untitled)'});
       return el('li', null, el('span', {class: 'rank', text: r.Rank}),
-        el('div', null, el('div', {class: 'ttl'}, name, inOther.has(r['OpenAlex ID']) ? el('span', {class: 'both', text: 'on both lists'}) : null),
+        el('div', null, el('div', {class: 'ttl'}, name, inOther.has(r['OpenAlex ID']) ? el('span', {class: 'both', text: 'in both'}) : null),
           el('div', {class: 'meta', text: [r.Journal, r.Year].filter(Boolean).join(' · ')})),
         el('div', {class: 'score'}, el('div', {text: pct(score)}), el('div', {class: 'cnt', text: `${num(r['Times cited'])} papers`}),
           el('div', {class: 'bar ' + key, style: `width:${(100 * score / max).toFixed(1)}%`})));
@@ -435,22 +435,23 @@ function listPair(host, left, right) {
 function renderExp2() {
   const ov = DATA['2 Top-list overlap'][0], conc = DATA['2 Concentration'];
   $('tiles2').replaceChildren(
-    ...[10, 20, 30].map(k => tile(`On both top-${k} lists`, String(ov[`Top ${k}: works in both`]), `of ${k}`)),
-    tile('Cited by only one paper', pct(conc[0]['Cited once (share of works)'], 0), '', `of the works astrobiology cites; ${pct(conc[1]['Cited once (share of works)'], 0)} of those biology cites`));
+    ...[10, 20, 30].map(k => tile(`In both top-${k} lists`, String(ov[`Top ${k}: works in both`]), `of ${k}`)),
+    tile('Cited once', pct(conc[0]['Cited once (share of works)'], 0), 'of B1', `${pct(conc[1]['Cited once (share of works)'], 0)} of B2`));
   seg($('topFilter'), [10, 20, 30].map(k => [k, String(k)]), () => state.top, v => { state.top = v; });
   listPair($('lists2'),
-    {title: 'Biology works astrobiology cites most', sub: `B1, scored over ${num(conc[0]['Citing papers'])} astrobiology papers`, rows: DATA['2 Top B1 (cited by A)'], key: 'k1'},
-    {title: 'Biology works those works cite most', sub: `B2, scored over ${num(conc[1]['Citing papers'])} B1 works`, rows: DATA['2 Top B2 (cited by B1)'], key: 'k2'});
-  $('finding2').replaceChildren(el('b', {text: 'Reading. '}),
-    `Astrobiology's list is led by reviews on the origin of life and on life in extreme environments; biology's list is led by sequence-analysis methods and databases. ` +
-    `Both are spread thin: the top work reaches ${pct(DATA['2 Top B1 (cited by A)'][0]['Score (% of citing papers)'])} of the astrobiology papers ` +
-    `and ${pct(DATA['2 Top B2 (cited by B1)'][0]['Score (% of citing papers)'])} of the biology works, and the top-10 average is ${pct(conc[0]['Top 10: mean score'])} against ${pct(conc[1]['Top 10: mean score'])}.`);
+    {title: 'B1, ranked by citations from A', sub: `Scored over ${num(conc[0]['Citing papers'])} A papers`, rows: DATA['2 Top B1 (cited by A)'], key: 'k1'},
+    {title: 'B2, ranked by citations from B1', sub: `Scored over ${num(conc[1]['Citing papers'])} B1 works`, rows: DATA['2 Top B2 (cited by B1)'], key: 'k2'});
+  $('finding2').replaceChildren(el('b', {text: 'Result. '}),
+    `The lists differ in kind. Top of B1: reviews on the origin of life and on extremophiles. Top of B2: sequence-analysis methods and databases. ` +
+    `Both are diffuse. Top score: ${pct(DATA['2 Top B1 (cited by A)'][0]['Score (% of citing papers)'])} (B1) vs ${pct(DATA['2 Top B2 (cited by B1)'][0]['Score (% of citing papers)'])} (B2). ` +
+    `Top-10 mean score: ${pct(conc[0]['Top 10: mean score'])} vs ${pct(conc[1]['Top 10: mean score'])}.`);
 }
 
 // ---- experiment 3
 function groupChart(host, rows) {
   const W = host.clientWidth, narrow = W < 560, lab = narrow ? 150 : 250, rowH = 28, headH = 26, m = {l: lab + 4, r: 60, t: 4, b: 30};
   const targets = [...new Set(rows.map(r => r.Cited))];
+  const cited = t => ({'biology-journal works (B1)': 'biology journals (B1)', 'non-biology journal works': 'non-biology journals', everything: 'all works'})[t] || t;
   const Ht = m.t + targets.length * headH + rows.length * rowH + m.b;
   const xmax = Math.ceil(Math.max(...rows.map(r => r['Price index 95% CI high'])) * 10 + 0.2) / 10, x = v => m.l + v / xmax * (W - m.l - m.r);
   const svg = el('svg', {height: Ht, role: 'img', 'aria-label': 'Dot and interval chart: Price index of the citations of biologist-led and other astrobiology papers. The numbers are in the table below.'});
@@ -460,7 +461,7 @@ function groupChart(host, rows) {
   let y0 = m.t;
   for (const t of targets) {
     svg.append(el('rect', {x: 0, y: y0, width: m.l - 4, height: headH, style: 'fill:var(--raised)'}),
-      el('text', {class: 'grouplabel', x: 0, y: y0 + 18, text: 'Citing ' + t.replace(' (B1)', '')}));
+      el('text', {class: 'grouplabel', x: 0, y: y0 + 18, text: 'Cited: ' + cited(t)}));
     y0 += headH;
     for (const r of rows.filter(r => r.Cited === t)) {
       const cy = y0 + rowH / 2;
@@ -468,9 +469,9 @@ function groupChart(host, rows) {
         el('line', {x1: x(r['Price index 95% CI low']), x2: x(r['Price index 95% CI high']), y1: cy, y2: cy, style: 'stroke:var(--s1);stroke-width:2;stroke-linecap:round;opacity:.55'}),
         el('circle', {cx: x(price(r)), cy, r: 5, style: 'fill:var(--s1);stroke:var(--raised);stroke-width:2'}),
         el('text', {class: 'val', x: x(r['Price index 95% CI high']) + 8, y: cy + 4, text: pct(price(r))}),
-        hover(el('rect', {class: 'hit', x: 0, y: y0, width: W, height: rowH}), () => `${r.Group}, citing ${t.replace(' (B1)', '')}`, () => [
-          {value: pct(price(r)), name: `of citations within 5 years (95% interval ${ci(r)})`},
-          {value: years(median(r)) + ' years', name: 'median citation age'},
+        hover(el('rect', {class: 'hit', x: 0, y: y0, width: W, height: rowH}), () => `${r.Group} → ${cited(t)}`, () => [
+          {value: pct(price(r)), name: `within 5 years (95% CI ${ci(r)})`},
+          {value: years(median(r)) + ' years', name: 'median age'},
           {value: num(r.Citations), name: `citations from ${num(r['Citing papers'])} papers`}]));
       y0 += rowH;
     }
@@ -483,35 +484,38 @@ function renderExp3() {
   const bio = rows.filter(r => r.Cited.startsWith('biology')), conc = DATA['2 Concentration'], ov = DATA['2 Top-list overlap'][1];
   $('tiles3').replaceChildren(
     tile('Biology first author', num(g['Biology first author']), 'papers'), tile('Non-biology first author', num(g['Non-biology first author']), 'papers'),
-    tile('Not grouped', num(left), 'papers', 'first author has fewer than 3 journal papers'),
-    tile('Median age of the biology they cite', `${years(median(bio[0]))} vs ${years(median(bio[1]))}`, 'years', 'biology-led vs other papers'));
+    tile('Not grouped', num(left), 'papers', 'first author has < 3 journal papers'),
+    tile('Median age · A → B1', `${years(median(bio[0]))} vs ${years(median(bio[1]))}`, 'years', 'biology vs non-biology first author'));
   groupChart($('groupChart'), rows);
-  $('finding3').replaceChildren(el('b', {text: 'Reading. '}),
-    `Papers led by non-biologists cite slightly older biology (${pct(price(bio[1]))} within 5 years against ${pct(price(bio[0]))}), in the direction of the hypothesis, ` +
-    `but the intervals overlap, so this run does not show a difference. For everything outside biology the two groups are the same. ` +
-    `Their most-cited biology works differ: ${ov['Top 10: works in both']} of the top 10 and ${ov['Top 30: works in both']} of the top 30 are shared, ` +
-    `though the biologist-led list is nearly flat (many ties), so its order is unstable.`);
+  const other = rows.filter(r => r.Cited.startsWith('non-biology'));
+  $('finding3').replaceChildren(el('b', {text: 'Result. '}),
+    `A → B1 within 5 years: ${pct(price(bio[0]))} (biology first author) vs ${pct(price(bio[1]))} (non-biology). ` +
+    `The direction matches the hypothesis. The 95% CIs overlap, so no difference is shown. ` +
+    `Citations outside biology: ${pct(price(other[0]))} vs ${pct(price(other[1]))}. ` +
+    `Overlap of the two groups' top lists: ${ov['Top 10: works in both']} of 10, ${ov['Top 30: works in both']} of 30. ` +
+    `The biology-first-author list has many ties, so its order is unstable.`);
   table($('table3'), [
-    {name: 'First author', get: r => r.Group}, {name: 'Citing', get: r => r.Cited}, {name: 'Citing papers', get: r => num(r['Citing papers']), num: true},
+    {name: 'First author', get: r => r.Group}, {name: 'Cited', get: r => r.Cited}, {name: 'Citing papers', get: r => num(r['Citing papers']), num: true},
     {name: 'Citations', get: r => num(r.Citations), num: true}, {name: 'Median age', get: r => years(median(r)), num: true},
-    {name: 'Mean age', get: r => r['Mean age'].toFixed(1), num: true}, {name: 'Within 5 years', get: r => pct(price(r)), num: true}, {name: '95% interval', get: ci, num: true}], rows);
+    {name: 'Mean age', get: r => r['Mean age'].toFixed(1), num: true}, {name: 'Within 5 years', get: r => pct(price(r)), num: true}, {name: '95% CI', get: ci, num: true}], rows);
   listPair($('lists3'),
-    {title: 'Biology first author', sub: `scored over ${num(conc[2]['Citing papers'])} papers`, rows: DATA['3 Top B1, bio 1st author'], key: 'k1'},
-    {title: 'Non-biology first author', sub: `scored over ${num(conc[3]['Citing papers'])} papers`, rows: DATA['3 Top B1, non-bio 1st author'], key: 'k1'});
+    {title: 'Biology first author', sub: `Scored over ${num(conc[2]['Citing papers'])} papers`, rows: DATA['3 Top B1, bio 1st author'], key: 'k1'},
+    {title: 'Non-biology first author', sub: `Scored over ${num(conc[3]['Citing papers'])} papers`, rows: DATA['3 Top B1, non-bio 1st author'], key: 'k1'});
 }
 
 function renderMethod() {
   const sk = C['A citations skipped'];
   const items = [
-    ['The three sets', `A: papers published online in the period in ${DATA.meta.journals.join(' and ')} (Crossref). B1: works A cites that are in biology journals. B2: works B1 cites that are in biology journals.`],
-    ['Biology journal', 'Same rules as the Field Sheets: a journal\'s field comes from its SCImago subject categories, with OpenAlex topics as fallback; a paper in a multidisciplinary journal (Nature, Science, PNAS…) takes the field of its own OpenAlex topic.'],
-    ['Citation age', 'Year of the citing paper minus year of the cited work, in whole years. A uses the online publication year; all other years are OpenAlex publication years. A few ages are negative (a work cited before the year it is dated to) and count as within 5 years.'],
-    ['Intervals', 'The 95% intervals of the Price index come from resampling citing papers 1,000 times (bootstrap), so a paper with a long reference list counts as one unit.'],
-    ['First author\'s field', 'The field with the largest share of the first author\'s journal papers (OpenAlex, profiles merged by ORCID). A tie that includes biology counts as biology. First authors with fewer than 3 journal papers are not grouped.'],
-    ['B1 is not a random sample', 'B1 holds the biology works that astrobiology chose to cite, published over many decades. "Biology citing biology" here means those works\' own reference lists, not biology as a whole.'],
-    ['References without a DOI', `${num(sk['no DOI'])} of A's references have no DOI and are left out, and ${num(sk['not found in OpenAlex'])} were not found in OpenAlex. These are mostly books and older works, so astrobiology's true citation ages are probably somewhat higher than shown.`],
-    ['Reference lists of B1', `Taken from OpenAlex: ${num(C['B1 works with a reference list in OpenAlex'])} of the ${num(C['B1 works'])} B1 works have one, and OpenAlex's lists can be incomplete, more so for older works.`],
-    ['Sources', 'Crossref (papers and reference lists of A), OpenAlex (cited works, reference lists of B1, authors, topics), SCImago Journal Rank (journal subject categories).'],
+    ['Sets', `A: papers published online in the period in ${DATA.meta.journals.join(' and ')} (Crossref). B1: works cited by A, in biology journals. B2: works cited by B1, in biology journals.`],
+    ['Biology journal', 'Field rules of the Field Sheets. Journal field: SCImago subject categories; fallback: OpenAlex topics. Multidisciplinary journals (Nature, Science, PNAS…): the field of the paper\'s own OpenAlex topic.'],
+    ['Citation age', 'Citing year − cited year, in whole years. A: online publication year (Crossref). All other works: OpenAlex publication year. Negative ages count as ≤ 5 years.'],
+    ['Price index', 'Share of citations aged ≤ 5 years.'],
+    ['95% CI', 'Bootstrap of the Price index over citing papers, 1,000 resamples. A paper is one unit, whatever the length of its reference list.'],
+    ['First author\'s field', 'The largest field among the first author\'s journal papers (OpenAlex; profiles merged by ORCID). A tie that includes biology counts as biology. First authors with < 3 journal papers are not grouped.'],
+    ['Selection', 'B1 is not a random sample of biology: it is the biology that A cites. B1 → B2 describes the reference lists of those works only.'],
+    ['Excluded references', `${num(sk['no DOI'])} references of A have no DOI; ${num(sk['not found in OpenAlex'])} are not in OpenAlex. They are mostly books and older works, so the citation ages of A are likely underestimated.`],
+    ['Reference lists of B1', `Source: OpenAlex. ${num(C['B1 works with a reference list in OpenAlex'])} of ${num(C['B1 works'])} B1 works have a list. Lists can be incomplete, more often for older works.`],
+    ['Sources', 'Crossref, OpenAlex, SCImago Journal Rank.'],
   ];
   $('methodList').replaceChildren(...items.flatMap(([k, v]) => [el('dt', {text: k}), el('dd', {text: v})]));
 }
