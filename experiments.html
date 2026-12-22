@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepAstroBio · Citation Experiments</title>
+<meta name="description" content="Three citation experiments on the astrobiology journals: citation age, most-cited biology works, and the first author's field.">
+<!-- Built by citation_age.py (publish_site) from this template: edit the template, not site/experiments.html. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --raised: #ffffff;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --head: #e7e5f6; --link: #1c5cab; --wash: rgba(42,120,214,0.07);
+  --s1: #257de0; --s2: #f47230;  /* series: astrobiology papers, biology works */
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #222221;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+    --head: #2a2840; --link: #86b6ef; --wash: rgba(57,135,229,0.12);
+    --s1: #338ced; --s2: #e76624;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --raised: #222221;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --head: #2a2840; --link: #86b6ef; --wash: rgba(57,135,229,0.12);
+  --s1: #338ced; --s2: #e76624;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--link); }
+
+.masthead { background: var(--raised); border-bottom: 1.5px dashed var(--ink); }
+.masthead nav { display: flex; align-items: center; gap: 24px; padding: 12px 20px; overflow-x: auto; }
+.masthead .site { font: 700 15px "Roboto Slab", Georgia, serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.masthead .site::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #d62839; margin-right: 10px; vertical-align: 1px; }
+.tools { display: flex; gap: 2px; background: var(--page); border: 1px solid var(--axis); border-radius: 999px; padding: 3px; }
+.tools a { padding: 3px 12px; border-radius: 999px; color: var(--ink-2); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.tools a:hover { color: var(--ink); }
+.tools a.on { background: var(--ink); color: var(--raised); font-weight: 600; }
+@media (max-width: 640px) { .masthead nav { padding: 10px 16px; gap: 14px; } }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 56px; }
+header.top { padding: 22px 0 6px; }
+.titlerow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+header.top h1 { font-size: 22px; font-weight: 650; margin: 0; }
+header.top p { margin: 6px 0 0; color: var(--ink-2); max-width: 760px; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 999px; padding: 1px 9px; margin-left: 10px; vertical-align: 3px; }
+.dl { display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; text-decoration: none; color: #ffffff; background: #d62839; border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+.dl:hover { background: #b51f2f; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 4px; font-size: 13px; }
+.jump a { text-decoration: none; }
+.jump a:hover { text-decoration: underline; }
+
+section.card { background: var(--raised); border: 1px solid var(--ring); border-radius: 10px; padding: 20px 22px 22px; margin-top: 18px; }
+section.card h2 { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
+section.card h3 { font-size: 14px; font-weight: 600; margin: 24px 0 2px; }
+.q { color: var(--ink-2); margin: 0 0 4px; max-width: 780px; }
+.sub { color: var(--muted); font-size: 12.5px; margin: 0 0 8px; max-width: 780px; }
+.finding { margin: 12px 0 0; padding: 10px 14px; background: var(--surface); border-left: 3px solid var(--axis); border-radius: 0 6px 6px 0; max-width: 820px; }
+.finding b { font-weight: 600; }
+
+/* the three sets */
+.chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 14px 0 6px; }
+.chain .set { flex: 1 1 220px; border: 1px solid var(--axis); border-radius: 8px; padding: 10px 14px; background: var(--surface); }
+.chain .set .name { font-weight: 600; }
+.chain .set .n { font-size: 22px; font-weight: 600; margin: 2px 0; }
+.chain .set .what { color: var(--ink-2); font-size: 12.5px; }
+.chain .arrow { align-self: center; color: var(--muted); font-size: 12px; text-align: center; flex: 0 0 auto; }
+.chain .arrow b { display: block; font-size: 18px; font-weight: 400; line-height: 1; }
+@media (max-width: 760px) { .chain .arrow { flex-basis: 100%; } .chain .arrow b { transform: rotate(90deg); } }
+ol.summary { margin: 10px 0 0; padding-left: 20px; max-width: 820px; }
+ol.summary li { margin: 6px 0; }
+
+/* controls */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 4px; font-size: 13px; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; color: var(--ink-2); background: var(--raised); border: 0; border-right: 1px solid var(--axis); padding: 4px 12px; cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button:hover { background: var(--wash); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--raised); font-weight: 600; }
+
+/* stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px; margin: 12px 0 4px; }
+.tile { border: 1px solid var(--ring); border-radius: 8px; padding: 10px 14px; background: var(--surface); }
+.tile .label { color: var(--ink-2); font-size: 12.5px; display: flex; align-items: baseline; gap: 7px; }
+.tile .value { font-size: 26px; font-weight: 600; line-height: 1.25; }
+.tile .value small { font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.tile .note { color: var(--muted); font-size: 12px; }
+.key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.key.line { width: 14px; height: 2px; border-radius: 1px; vertical-align: middle; }
+.k1 { background: var(--s1); } .k2 { background: var(--s2); }
+
+/* charts */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-2); margin: 6px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.chart { position: relative; margin-top: 4px; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+.chart text.val { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart text.rowlabel { fill: var(--ink); font-size: 12.5px; }
+.chart text.grouplabel { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .axisline { stroke: var(--axis); stroke-width: 1; }
+.chart .ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .hair { stroke: var(--axis); stroke-width: 1; }
+.chart .hit { fill: transparent; }
+.chart .hit:hover, .chart .hit:focus { fill: var(--wash); outline: none; }
+.caption { color: var(--muted); font-size: 12px; margin: 4px 0 0; max-width: 820px; }
+#tip { position: fixed; z-index: 20; pointer-events: none; display: none; background: var(--raised); color: var(--ink); border: 1px solid var(--axis);
+  border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.12); padding: 8px 11px; font-size: 12.5px; max-width: 300px; }
+#tip .th { color: var(--ink-2); margin-bottom: 4px; }
+#tip .tr { display: flex; align-items: center; gap: 8px; }
+#tip .tr b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#tip .tr span.nm { color: var(--ink-2); }
+
+/* tables */
+details { margin-top: 12px; }
+details summary { cursor: pointer; color: var(--link); font-size: 13px; }
+.tablewrap { overflow-x: auto; margin-top: 8px; border: 1px solid var(--ring); border-radius: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+th, td { padding: 5px 9px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+thead th { background: var(--head); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* top lists */
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 18px 26px; margin-top: 10px; }
+.toplist h4 { font-size: 13.5px; font-weight: 600; margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.toplist .lsub { color: var(--muted); font-size: 12px; margin: 1px 0 6px; }
+.toplist ol { list-style: none; margin: 0; padding: 0; }
+.toplist li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 92px; gap: 0 10px; padding: 7px 0; border-top: 1px solid var(--grid); }
+.toplist .rank { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.toplist .ttl a { color: var(--ink); text-decoration: none; }
+.toplist .ttl a:hover { color: var(--link); text-decoration: underline; }
+.toplist .meta { color: var(--muted); font-size: 12px; }
+.toplist .both { display: inline-block; font-size: 11px; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 999px; padding: 0 7px; margin-left: 6px; white-space: nowrap; }
+.toplist .score { text-align: right; font-variant-numeric: tabular-nums; }
+.toplist .score .bar { height: 6px; border-radius: 3px; margin: 4px 0 0 auto; min-width: 2px; }
+.toplist .score .cnt { color: var(--muted); font-size: 12px; }
+
+.notes dl { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px 18px; margin: 10px 0 0; max-width: 900px; }
+@media (max-width: 640px) { .notes dl { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .notes dd { margin-bottom: 10px; } }
+.notes dt { font-weight: 600; }
+.notes dd { margin: 0; color: var(--ink-2); }
+.notes ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); max-width: 820px; }
+</style>
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+<div class="masthead"><nav>
+  <a class="site" href="index.html">DeepAstroBio</a>
+  <div class="tools"><a href="index.html">Paper Scan</a><a href="sheets.html">Field Sheets</a><a class="on" href="experiments.html" aria-current="page">Experiments</a></div>
+</nav></div>
+
+<div class="wrap">
+<header class="top">
+  <div class="titlerow"><h1>Citation experiments<span class="pill">Preliminary</span></h1><a class="dl" id="dl" download>Download Excel (.xlsx)</a></div>
+  <p id="lead"></p>
+  <nav class="jump" aria-label="On this page">
+    <a href="#overview">Overview</a><a href="#exp1">1 · Citation age</a><a href="#exp2">2 · Most-cited works</a>
+    <a href="#exp3">3 · First author's field</a><a href="#method">Method and caveats</a>
+  </nav>
+</header>
+
+<section class="card" id="overview">
+  <h2>Three experiments on one chain of citations</h2>
+  <p class="q">Astrobiology draws on biology, but does it cite biology the way biologists do? We follow citations two steps out from the astrobiology journals and compare the two steps.</p>
+  <div class="chain" id="chain"></div>
+  <ol class="summary" id="summary"></ol>
+</section>
+
+<section class="card" id="exp1">
+  <h2>1 · Citation age</h2>
+  <p class="q">Does astrobiology cite older biology than biology itself cites?</p>
+  <p class="sub">Citation age = year of the citing paper minus year of the cited work. Price index = share of citations that are at most 5 years old.</p>
+  <div class="filters"><span id="f1label">Biology side</span>
+    <div class="seg" role="group" aria-labelledby="f1label" id="bioFilter"></div></div>
+  <div class="tiles" id="tiles1"></div>
+
+  <h3>How old the cited biology is</h3>
+  <p class="sub">Share of citations at each age, up to 40 years.</p>
+  <div class="legend"><span><i class="key line k1"></i>Astrobiology papers citing biology (A → B1)</span><span><i class="key line k2"></i><span id="lg2"></span></span></div>
+  <div class="chart" id="ageChart"></div>
+  <p class="caption" id="ageNote"></p>
+  <details><summary>Show the numbers</summary><div class="tablewrap" id="ageTable"></div></details>
+
+  <h3>Astrobiology's citations, by field of the cited work</h3>
+  <p class="sub">Price index of what the astrobiology papers cite in each field. The dashed line is biology citing biology.</p>
+  <div class="chart" id="fieldChart"></div>
+  <p class="finding" id="finding1"></p>
+  <details><summary>Show every comparison as a table</summary><div class="tablewrap" id="table1"></div></details>
+</section>
+
+<section class="card" id="exp2">
+  <h2>2 · Most-cited works</h2>
+  <p class="q">Are the biology works astrobiology cites most the same ones biology cites most?</p>
+  <p class="sub">Score = share of the citing papers that cite the work: of the A papers citing any biology work (left), of the B1 works citing any biology work (right).</p>
+  <div class="tiles" id="tiles2"></div>
+  <div class="filters"><span id="f2label">Show the top</span><div class="seg" role="group" aria-labelledby="f2label" id="topFilter"></div></div>
+  <div class="lists" id="lists2"></div>
+  <!-- the sentence about what kind of works lead each list is written by hand: re-read the lists after a new run -->
+  <p class="finding" id="finding2"></p>
+</section>
+
+<section class="card" id="exp3">
+  <h2>3 · First author's field</h2>
+  <p class="q">Do astrobiology papers led by non-biologists cite older biology than those led by biologists?</p>
+  <p class="sub">A papers split by the main field of the first author's own journal publications. Dots are the Price index, lines its 95% interval.</p>
+  <div class="tiles" id="tiles3"></div>
+  <div class="chart" id="groupChart"></div>
+  <p class="finding" id="finding3"></p>
+  <details><summary>Show as a table</summary><div class="tablewrap" id="table3"></div></details>
+  <h3>Biology works each group cites most</h3>
+  <p class="sub">Score = share of the group's papers (those citing any biology work) that cite the work. Uses the "Show the top" setting above.</p>
+  <div class="lists" id="lists3"></div>
+</section>
+
+<section class="card notes" id="method">
+  <h2>Method and caveats</h2>
+  <dl id="methodList"></dl>
+  <h3>Not done yet</h3>
+  <ul>
+    <li>Restricting to one topic (prebiotic chemistry).</li>
+    <li>Classifying papers in multidisciplinary journals by what they cite, instead of by their OpenAlex topic.</li>
+    <li>Keeping only the core fields (biology, chemistry, physics) and comparing every author-field and cited-field pair.</li>
+    <li>A co-citation network of the biology works (VOSviewer).</li>
+    <li>Significance tests beyond the bootstrap intervals shown here.</li>
+  </ul>
+</section>
+</div>
+<div id="tip" role="status"></div>
+
+<script>
+const DATA = {"meta":{"date_from":"2021-11-01","date_to":"2026-10-31","journals":["International Journal of Astrobiology","Astrobiology"],"scimago_file":"scimagojr 2025.csv","skipped":{"not found in OpenAlex":429,"no DOI":6492,"B1 reference not found in OpenAlex":1780}},"counts":{"A papers":619,"A papers by journal":{"International Journal of Astrobiology":150,"Astrobiology":469},"A citations resolved in OpenAlex":42091,"A citations skipped":{"not found in OpenAlex":429,"no DOI":6492,"B1 reference not found in OpenAlex":1780},"A papers citing >= 1 B1":496,"B1 works":6643,"B1 works with a reference list in OpenAlex":6510,"B1 works citing >= 1 B2":6445,"B1 -> any work citations":414155,"B2 works":155838,"B1 -> B2 citations":269863,"First-author groups":{"Biology first author":117,"Non-biology first author":449},"A papers left out of the groups (first author has < 3 journal publications or none found)":53,"First-author main fields":{"Astronomy/planetary science":128,"Biology":104,"Others":95,"Astrobiology":91,"Geoscience/planetary geo science":82,"Chemistry/Biochemistry":29,"Physics":14,"Astrobiology / Astronomy/planetary science":9,"(no journal publications found)":9,"Astrobiology / Others":8,"Astrobiology / Biology":8,"Biology / Others":4,"Astrobiology / Astronomy/planetary science / Geoscience/planetary geo science":3,"Astrobiology / Geoscience/planetary geo science":3,"Astrobiology / Chemistry/Biochemistry":3,"Math and computer science":3,"Astrobiology / Geoscience/planetary geo science / Others":2,"Astrobiology / Biology / Others":2,"Biology / Geoscience/planetary geo science":2,"Astrobiology / Physics / Others":2,"Astronomy/planetary science / Others":2,"Chemistry/Biochemistry / Others":2,"Astronomy/planetary science / Geoscience/planetary geo science":2,"Astrobiology / Biology / Chemistry/Biochemistry / Others":2,"Geoscience/planetary geo science / Others":2,"Astrobiology / Biology / Astronomy/planetary science":1,"Astrobiology / Geoscience/planetary geo science / Chemistry/Biochemistry":1,"Astrobiology / Math and computer science":1,"Physics / Others":1,"Astrobiology / Biology / Astronomy/planetary science / Others":1,"Astrobiology / Astronomy/planetary science / Geoscience/planetary geo science / Others":1,"Astrobiology / Chemistry/Biochemistry / Others":1,"Astrobiology / Physics":1}},"site":{"keyed":{"a_b1":{"Comparison":"A -> B1: astrobiology papers citing biology-journal works","Citing papers":496,"Citations":8882,"Median age (years)":11.0,"Q1":6.0,"Q3":20.0,"Mean age":15.136906102229227,"Price index (<=5 y)":0.24442693087142536,"Price index 95% CI low":0.22553437319468514,"Price index 95% CI high":0.26395677900694625,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.26574447784546806,"Citations older than 20 y":0.23429407791038054,"Negative ages (cited after citing year)":0},"b1_b2":{"Comparison":"B1 -> B2: those biology works citing biology-journal works","Citing papers":6445,"Citations":269863,"Median age (years)":7,"Q1":3.0,"Q3":13.0,"Mean age":10.23435965656648,"Price index (<=5 y)":0.4211210873665527,"Price index 95% CI low":0.41514552984022557,"Price index 95% CI high":0.42709661929985143,"Median of per-paper median ages":7,"Mean of per-paper Price index":0.4339207516622931,"Citations older than 20 y":0.12549701144654882,"Negative ages (cited after citing year)":283},"b1_b2_recent":{"Comparison":"B1 -> B2, B1 published 2021-2026","Citing papers":757,"Citations":39941,"Median age (years)":8,"Q1":4.0,"Q3":15.0,"Mean age":11.354172404296337,"Price index (<=5 y)":0.36849352795373175,"Price index 95% CI low":0.3559159811681929,"Price index 95% CI high":0.38163994591462236,"Median of per-paper median ages":8.0,"Mean of per-paper Price index":0.3765539315166597,"Citations older than 20 y":0.1446633784832628,"Negative ages (cited after citing year)":31},"b1_b2_2020":{"Comparison":"B1 -> B2, B1 published 2011-2020","Citing papers":2810,"Citations":132395,"Median age (years)":7,"Q1":3.0,"Q3":14.0,"Mean age":10.755398617772574,"Price index (<=5 y)":0.39450885607462516,"Price index 95% CI low":0.38598215578260836,"Price index 95% CI high":0.40209763770000906,"Median of per-paper median ages":7.0,"Mean of per-paper Price index":0.40558851279576896,"Citations older than 20 y":0.13307904377053514,"Negative ages (cited after citing year)":70},"b1_b2_2010":{"Comparison":"B1 -> B2, B1 published 2001-2010","Citing papers":1653,"Citations":66648,"Median age (years)":6.0,"Q1":3.0,"Q3":12.0,"Mean age":9.29724822950426,"Price index (<=5 y)":0.47351758492377866,"Price index 95% CI low":0.46199078564500484,"Price index 95% CI high":0.4849099670301801,"Median of per-paper median ages":6.0,"Mean of per-paper Price index":0.46962377358921426,"Citations older than 20 y":0.1131016684671708,"Negative ages (cited after citing year)":81},"b1_b2_2000":{"Comparison":"B1 -> B2, B1 published up to 2000","Citing papers":1225,"Citations":30879,"Median age (years)":6,"Q1":3.0,"Q3":11.0,"Mean age":8.57456523851161,"Price index (<=5 y)":0.4902036983062923,"Price index 95% CI low":0.47352466308609836,"Price index 95% CI high":0.5055033991583037,"Median of per-paper median ages":6,"Mean of per-paper Price index":0.48618457110717206,"Citations older than 20 y":0.09495126137504453,"Negative ages (cited after citing year)":101},"a_all":{"Comparison":"A -> everything it cites","Citing papers":585,"Citations":42091,"Median age (years)":10,"Q1":5.0,"Q3":19.0,"Mean age":14.029317431279846,"Price index (<=5 y)":0.28120025658691883,"Price index 95% CI low":0.2702854904265217,"Price index 95% CI high":0.2922649818112196,"Median of per-paper median ages":10,"Mean of per-paper Price index":0.3123128979895853,"Citations older than 20 y":0.20933216126963008,"Negative ages (cited after citing year)":5},"b1_all":{"Comparison":"B1 -> everything it cites","Citing papers":6510,"Citations":414139,"Median age (years)":7,"Q1":3.0,"Q3":14.0,"Mean age":10.754268494394394,"Price index (<=5 y)":0.41006280500025355,"Price index 95% CI low":0.4050306407770774,"Price index 95% CI high":0.4152068240299091,"Median of per-paper median ages":7.0,"Mean of per-paper Price index":0.4279646498419145,"Citations older than 20 y":0.1354931556796148,"Negative ages (cited after citing year)":761},"b1_all_recent":{"Comparison":"B1 -> everything it cites, B1 published 2021-2026","Citing papers":761,"Citations":68117,"Median age (years)":8,"Q1":4.0,"Q3":16.0,"Mean age":11.892816771143767,"Price index (<=5 y)":0.3639766871706035,"Price index 95% CI low":0.35127840909090907,"Price index 95% CI high":0.3778593536313251,"Median of per-paper median ages":8,"Mean of per-paper Price index":0.36922361146469895,"Citations older than 20 y":0.1573615984262372,"Negative ages (cited after citing year)":50},"a_field:Astrobiology":{"Comparison":"A -> Astrobiology","Citing papers":559,"Citations":5405,"Median age (years)":7,"Q1":4.0,"Q3":14.0,"Mean age":10.659204440333024,"Price index (<=5 y)":0.37039777983348754,"Price index 95% CI low":0.35237923576063446,"Price index 95% CI high":0.38925559222588924,"Median of per-paper median ages":7.5,"Mean of per-paper Price index":0.3920844241054493,"Citations older than 20 y":0.11063829787234042,"Negative ages (cited after citing year)":0},"a_field:Biology":{"Comparison":"A -> Biology","Citing papers":496,"Citations":8877,"Median age (years)":11,"Q1":6.0,"Q3":20.0,"Mean age":15.144080207277232,"Price index (<=5 y)":0.24400135180804325,"Price index 95% CI low":0.22598636645321216,"Price index 95% CI high":0.26204072836978776,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.26525104112048337,"Citations older than 20 y":0.23442604483496676,"Negative ages (cited after citing year)":0},"a_field:Astronomy/planetary science":{"Comparison":"A -> Astronomy/planetary science","Citing papers":532,"Citations":9030,"Median age (years)":9.0,"Q1":4.0,"Q3":17.0,"Mean age":12.479623477297896,"Price index (<=5 y)":0.3339977851605759,"Price index 95% CI low":0.31450032658393207,"Price index 95% CI high":0.3533392500554693,"Median of per-paper median ages":9.0,"Mean of per-paper Price index":0.34757131437558414,"Citations older than 20 y":0.18161683277962348,"Negative ages (cited after citing year)":0},"a_field:Geoscience/planetary geo science":{"Comparison":"A -> Geoscience/planetary geo science","Citing papers":488,"Citations":8918,"Median age (years)":12.0,"Q1":6.0,"Q3":21.0,"Mean age":14.963108320251177,"Price index (<=5 y)":0.22987216864767884,"Price index 95% CI low":0.21592580024884062,"Price index 95% CI high":0.24495644199908298,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.23902612259824474,"Citations older than 20 y":0.2531957838080287,"Negative ages (cited after citing year)":0},"a_field:Chemistry/Biochemistry":{"Comparison":"A -> Chemistry/Biochemistry","Citing papers":378,"Citations":3214,"Median age (years)":12.0,"Q1":6.0,"Q3":21.0,"Mean age":17.55911636589919,"Price index (<=5 y)":0.23366521468574986,"Price index 95% CI low":0.20905587668593448,"Price index 95% CI high":0.2611650485436893,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.26033247009484073,"Citations older than 20 y":0.26384567517112634,"Negative ages (cited after citing year)":0},"a_field:Physics":{"Comparison":"A -> Physics","Citing papers":276,"Citations":781,"Median age (years)":12,"Q1":7.0,"Q3":22.0,"Mean age":17.665813060179257,"Price index (<=5 y)":0.20614596670934698,"Price index 95% CI low":0.17142857142857143,"Price index 95% CI high":0.240473061760841,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.23005649996139127,"Citations older than 20 y":0.28040973111395645,"Negative ages (cited after citing year)":0},"a_field:Math and computer science":{"Comparison":"A -> Math and computer science","Citing papers":131,"Citations":314,"Median age (years)":8.0,"Q1":4.0,"Q3":15.0,"Mean age":14.159235668789808,"Price index (<=5 y)":0.3821656050955414,"Price index 95% CI low":0.3127147766323024,"Price index 95% CI high":0.4471830985915493,"Median of per-paper median ages":9,"Mean of per-paper Price index":0.353422548390407,"Citations older than 20 y":0.17197452229299362,"Negative ages (cited after citing year)":0},"a_field:Others":{"Comparison":"A -> Others","Citing papers":501,"Citations":3692,"Median age (years)":9.0,"Q1":5.0,"Q3":18.0,"Mean age":13.092903575297942,"Price index (<=5 y)":0.30444203683640303,"Price index 95% CI low":0.28378758078111826,"Price index 95% CI high":0.3257095618627721,"Median of per-paper median ages":10.0,"Mean of per-paper Price index":0.2798773257532356,"Citations older than 20 y":0.18499458288190682,"Negative ages (cited after citing year)":0}},"hist":{"a_b1":{"shares":[0.004165728439540644,0.027809052015311867,0.04649853636568341,0.05325377167304661,0.05730691285746454,0.055392929520378296,0.05055167755010133,0.048187345192524204,0.04289574420175636,0.04233280792614276,0.03963071380319748,0.036478270659761315,0.038504841251970276,0.03287547849583427,0.03253771673046611,0.03028597162801171,0.03422652555730691,0.025895068678225625,0.023305561810403063,0.02172934023868498,0.0218419274938077,0.02082864219770322,0.02026570592208962,0.016437739247917135,0.013172708849358252,0.012384598063499211,0.00990767845079937,0.009457329430308489,0.009119567664940329,0.006867822562485927,0.006079711776626886,0.006079711776626886,0.005404188245890566,0.006079711776626886,0.0047286647151542445,0.005066426480522405,0.004165728439540644,0.0037153794190497636,0.004278315694663364,0.0037153794190497636,0.003940553929295204],"older":0.06259851384823238},"b1_b2":{"shares":[0.024393859106287264,0.07944771976891979,0.09005310101792391,0.08380919207153259,0.07559391246669607,0.06782330293519304,0.059767363439967684,0.05294908898218726,0.04680523080229598,0.0425993930253499,0.03788589024801473,0.03363929104767975,0.029726194402344894,0.027076701882066085,0.024734772829176285,0.021510914797508364,0.019035584722618515,0.01678629526833986,0.015285533770839278,0.013462386470171901,0.012117259498338046,0.010783249278337527,0.009541878656948156,0.008404264386003269,0.007729848108114118,0.00705172624628052,0.006358782048669139,0.005702893690502218,0.005306396208446508,0.00466533018605737,0.004587512923224006,0.0040872590907238115,0.003883451973779288,0.003724111864168115,0.0034832489077791322,0.0031608631046123404,0.0027124874473343883,0.002623553432667687,0.002519797082223202,0.0023715737244453666,0.002108477264389709],"older":0.024690305821842937},"b1_b2_recent":{"shares":[0.01637415187401417,0.06296787761948874,0.07581182243809619,0.0763876718159285,0.0717558398637991,0.06519616434240505,0.05853634110312711,0.05242733031221051,0.04696927968753912,0.04611802408552615,0.03973360707042888,0.035577476778247914,0.033023709972209006,0.028466988808492525,0.028592173455847376,0.024836634035201925,0.02265842117122756,0.019904358929420895,0.019979469717833806,0.01639918880348514,0.013620089632207505,0.012793870959665507,0.012393280088129992,0.01019003029468466,0.009163516186374903,0.008036854360181268,0.006534638591923087,0.005758493778323027,0.005683382989910117,0.005157607471019754,0.004306351869006785,0.004456573445832603,0.0044816103753035725,0.0035552439848776946,0.0036053178438196338,0.002904283818632483,0.002729025312335695,0.0023785082997421197,0.0023033975113292107,0.002578803735509877,0.002278360581858241],"older":0.03337422698480259}},"recent_period":[2021,2026],"generated":"2026-12-22"},"1 Citation age":[{"Comparison":"A -> B1: astrobiology papers citing biology-journal works","Citing papers":496,"Citations":8882,"Median age (years)":11.0,"Q1":6.0,"Q3":20.0,"Mean age":15.136906102229227,"Price index (<=5 y)":0.24442693087142536,"Price index 95% CI low":0.22553437319468514,"Price index 95% CI high":0.26395677900694625,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.26574447784546806,"Citations older than 20 y":0.23429407791038054,"Negative ages (cited after citing year)":0},{"Comparison":"B1 -> B2: those biology works citing biology-journal works","Citing papers":6445,"Citations":269863,"Median age (years)":7,"Q1":3.0,"Q3":13.0,"Mean age":10.23435965656648,"Price index (<=5 y)":0.4211210873665527,"Price index 95% CI low":0.41514552984022557,"Price index 95% CI high":0.42709661929985143,"Median of per-paper median ages":7,"Mean of per-paper Price index":0.4339207516622931,"Citations older than 20 y":0.12549701144654882,"Negative ages (cited after citing year)":283},{"Comparison":"B1 -> B2, B1 published 2021-2026","Citing papers":757,"Citations":39941,"Median age (years)":8,"Q1":4.0,"Q3":15.0,"Mean age":11.354172404296337,"Price index (<=5 y)":0.36849352795373175,"Price index 95% CI low":0.3559159811681929,"Price index 95% CI high":0.38163994591462236,"Median of per-paper median ages":8.0,"Mean of per-paper Price index":0.3765539315166597,"Citations older than 20 y":0.1446633784832628,"Negative ages (cited after citing year)":31},{"Comparison":"B1 -> B2, B1 published 2011-2020","Citing papers":2810,"Citations":132395,"Median age (years)":7,"Q1":3.0,"Q3":14.0,"Mean age":10.755398617772574,"Price index (<=5 y)":0.39450885607462516,"Price index 95% CI low":0.38598215578260836,"Price index 95% CI high":0.40209763770000906,"Median of per-paper median ages":7.0,"Mean of per-paper Price index":0.40558851279576896,"Citations older than 20 y":0.13307904377053514,"Negative ages (cited after citing year)":70},{"Comparison":"B1 -> B2, B1 published 2001-2010","Citing papers":1653,"Citations":66648,"Median age (years)":6.0,"Q1":3.0,"Q3":12.0,"Mean age":9.29724822950426,"Price index (<=5 y)":0.47351758492377866,"Price index 95% CI low":0.46199078564500484,"Price index 95% CI high":0.4849099670301801,"Median of per-paper median ages":6.0,"Mean of per-paper Price index":0.46962377358921426,"Citations older than 20 y":0.1131016684671708,"Negative ages (cited after citing year)":81},{"Comparison":"B1 -> B2, B1 published up to 2000","Citing papers":1225,"Citations":30879,"Median age (years)":6,"Q1":3.0,"Q3":11.0,"Mean age":8.57456523851161,"Price index (<=5 y)":0.4902036983062923,"Price index 95% CI low":0.47352466308609836,"Price index 95% CI high":0.5055033991583037,"Median of per-paper median ages":6,"Mean of per-paper Price index":0.48618457110717206,"Citations older than 20 y":0.09495126137504453,"Negative ages (cited after citing year)":101},{"Comparison":"A -> everything it cites","Citing papers":585,"Citations":42091,"Median age (years)":10,"Q1":5.0,"Q3":19.0,"Mean age":14.029317431279846,"Price index (<=5 y)":0.28120025658691883,"Price index 95% CI low":0.2702854904265217,"Price index 95% CI high":0.2922649818112196,"Median of per-paper median ages":10,"Mean of per-paper Price index":0.3123128979895853,"Citations older than 20 y":0.20933216126963008,"Negative ages (cited after citing year)":5},{"Comparison":"B1 -> everything it cites","Citing papers":6510,"Citations":414139,"Median age (years)":7,"Q1":3.0,"Q3":14.0,"Mean age":10.754268494394394,"Price index (<=5 y)":0.41006280500025355,"Price index 95% CI low":0.4050306407770774,"Price index 95% CI high":0.4152068240299091,"Median of per-paper median ages":7.0,"Mean of per-paper Price index":0.4279646498419145,"Citations older than 20 y":0.1354931556796148,"Negative ages (cited after citing year)":761},{"Comparison":"B1 -> everything it cites, B1 published 2021-2026","Citing papers":761,"Citations":68117,"Median age (years)":8,"Q1":4.0,"Q3":16.0,"Mean age":11.892816771143767,"Price index (<=5 y)":0.3639766871706035,"Price index 95% CI low":0.35127840909090907,"Price index 95% CI high":0.3778593536313251,"Median of per-paper median ages":8,"Mean of per-paper Price index":0.36922361146469895,"Citations older than 20 y":0.1573615984262372,"Negative ages (cited after citing year)":50},{"Comparison":"A -> Astrobiology","Citing papers":559,"Citations":5405,"Median age (years)":7,"Q1":4.0,"Q3":14.0,"Mean age":10.659204440333024,"Price index (<=5 y)":0.37039777983348754,"Price index 95% CI low":0.35237923576063446,"Price index 95% CI high":0.38925559222588924,"Median of per-paper median ages":7.5,"Mean of per-paper Price index":0.3920844241054493,"Citations older than 20 y":0.11063829787234042,"Negative ages (cited after citing year)":0},{"Comparison":"A -> Biology","Citing papers":496,"Citations":8877,"Median age (years)":11,"Q1":6.0,"Q3":20.0,"Mean age":15.144080207277232,"Price index (<=5 y)":0.24400135180804325,"Price index 95% CI low":0.22598636645321216,"Price index 95% CI high":0.26204072836978776,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.26525104112048337,"Citations older than 20 y":0.23442604483496676,"Negative ages (cited after citing year)":0},{"Comparison":"A -> Astronomy/planetary science","Citing papers":532,"Citations":9030,"Median age (years)":9.0,"Q1":4.0,"Q3":17.0,"Mean age":12.479623477297896,"Price index (<=5 y)":0.3339977851605759,"Price index 95% CI low":0.31450032658393207,"Price index 95% CI high":0.3533392500554693,"Median of per-paper median ages":9.0,"Mean of per-paper Price index":0.34757131437558414,"Citations older than 20 y":0.18161683277962348,"Negative ages (cited after citing year)":0},{"Comparison":"A -> Geoscience/planetary geo science","Citing papers":488,"Citations":8918,"Median age (years)":12.0,"Q1":6.0,"Q3":21.0,"Mean age":14.963108320251177,"Price index (<=5 y)":0.22987216864767884,"Price index 95% CI low":0.21592580024884062,"Price index 95% CI high":0.24495644199908298,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.23902612259824474,"Citations older than 20 y":0.2531957838080287,"Negative ages (cited after citing year)":0},{"Comparison":"A -> Chemistry/Biochemistry","Citing papers":378,"Citations":3214,"Median age (years)":12.0,"Q1":6.0,"Q3":21.0,"Mean age":17.55911636589919,"Price index (<=5 y)":0.23366521468574986,"Price index 95% CI low":0.20905587668593448,"Price index 95% CI high":0.2611650485436893,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.26033247009484073,"Citations older than 20 y":0.26384567517112634,"Negative ages (cited after citing year)":0},{"Comparison":"A -> Physics","Citing papers":276,"Citations":781,"Median age (years)":12,"Q1":7.0,"Q3":22.0,"Mean age":17.665813060179257,"Price index (<=5 y)":0.20614596670934698,"Price index 95% CI low":0.17142857142857143,"Price index 95% CI high":0.240473061760841,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.23005649996139127,"Citations older than 20 y":0.28040973111395645,"Negative ages (cited after citing year)":0},{"Comparison":"A -> Math and computer science","Citing papers":131,"Citations":314,"Median age (years)":8.0,"Q1":4.0,"Q3":15.0,"Mean age":14.159235668789808,"Price index (<=5 y)":0.3821656050955414,"Price index 95% CI low":0.3127147766323024,"Price index 95% CI high":0.4471830985915493,"Median of per-paper median ages":9,"Mean of per-paper Price index":0.353422548390407,"Citations older than 20 y":0.17197452229299362,"Negative ages (cited after citing year)":0},{"Comparison":"A -> Others","Citing papers":501,"Citations":3692,"Median age (years)":9.0,"Q1":5.0,"Q3":18.0,"Mean age":13.092903575297942,"Price index (<=5 y)":0.30444203683640303,"Price index 95% CI low":0.28378758078111826,"Price index 95% CI high":0.3257095618627721,"Median of per-paper median ages":10.0,"Mean of per-paper Price index":0.2798773257532356,"Citations older than 20 y":0.18499458288190682,"Negative ages (cited after citing year)":0}],"2 Concentration":[{"Group":"B1: cited by A","Citing papers":496,"Distinct cited works":6643,"Citations":8882,"Cited once (share of works)":0.8315520096342014,"Top 10: mean score":0.02762096774193548,"Top 10: lowest score":0.018145161290322582,"Top 10: share of all citations":0.015424453951812654,"Top 20: mean score":0.02278225806451613,"Top 20: lowest score":0.016129032258064516,"Top 20: share of all citations":0.025444719657734743,"Top 30: mean score":0.020564516129032255,"Top 30: lowest score":0.016129032258064516,"Top 30: share of all citations":0.034451700067552354},{"Group":"B2: cited by B1","Citing papers":6445,"Distinct cited works":155838,"Citations":269863,"Cited once (share of works)":0.7505614805118136,"Top 10: mean score":0.024313421256788207,"Top 10: lowest score":0.018929402637703645,"Top 10: share of all citations":0.005806650040946703,"Top 20: mean score":0.01943366951124903,"Top 20: lowest score":0.012878200155159038,"Top 20: share of all citations":0.009282487780836943,"Top 30: mean score":0.016927851047323507,"Top 30: lowest score":0.011326609775019396,"Top 30: share of all citations":0.012128376250171383},{"Group":"B1: cited by A, Biology first author","Citing papers":111,"Distinct cited works":3242,"Citations":3697,"Cited once (share of works)":0.8979025293028995,"Top 10: mean score":0.04324324324324324,"Top 10: lowest score":0.036036036036036036,"Top 10: share of all citations":0.012983500135244793,"Top 20: mean score":0.039639639639639644,"Top 20: lowest score":0.036036036036036036,"Top 20: share of all citations":0.023803083581282122,"Top 30: mean score":0.03633633633633634,"Top 30: lowest score":0.02702702702702703,"Top 30: share of all citations":0.032729239924262916},{"Group":"B1: cited by A, Non-biology first author","Citing papers":342,"Distinct cited works":3440,"Citations":4381,"Cited once (share of works)":0.8505813953488373,"Top 10: mean score":0.03070175438596491,"Top 10: lowest score":0.02046783625730994,"Top 10: share of all citations":0.023967130792056607,"Top 20: mean score":0.024707602339181286,"Top 20: lowest score":0.017543859649122806,"Top 20: share of all citations":0.03857566765578635,"Top 30: mean score":0.021637426900584796,"Top 30: lowest score":0.014619883040935672,"Top 30: share of all citations":0.050673362246062545}],"2 Top-list overlap":[{"Lists compared":"top B1 (cited by A) vs top B2 (cited by B1)","Top 10: works in both":0,"Top 20: works in both":1,"Top 30: works in both":2},{"Lists compared":"top B1 of biology-first-author papers vs of non-biology-first-author papers","Top 10: works in both":2,"Top 20: works in both":3,"Top 30: works in both":5}],"2 Top B1 (cited by A)":[{"Rank":1,"Times cited":28,"Score (% of citing papers)":0.056451612903225805,"Year":2008,"Journal":"Nature Reviews Microbiology","Title":"Hydrothermal vents and the origin of life","DOI":"10.1038/nrmicro1991","OpenAlex ID":"W1993130196"},{"Rank":2,"Times cited":19,"Score (% of citing papers)":0.038306451612903226,"Year":2019,"Journal":"Frontiers in Microbiology","Title":"Living at the Extremes: Extremophiles and the Limits of Life in a Planetary Context","DOI":"10.3389/fmicb.2019.00780","OpenAlex ID":"W2936282025"},{"Rank":3,"Times cited":15,"Score (% of citing papers)":0.03024193548387097,"Year":2016,"Journal":"Nature Microbiology","Title":"The physiology and habitat of the last universal common ancestor","DOI":"10.1038/nmicrobiol.2016.116","OpenAlex ID":"W2506780551"},{"Rank":4,"Times cited":12,"Score (% of citing papers)":0.024193548387096774,"Year":2015,"Journal":"Life","Title":"Coupled Phases and Combinatorial Selection in Fluctuating Hydrothermal Pools: A Scenario to Guide Experimental Approaches to the Origin of Cellular Life","DOI":"10.3390/life5010872","OpenAlex ID":"W1993942594"},{"Rank":5,"Times cited":12,"Score (% of citing papers)":0.024193548387096774,"Year":2004,"Journal":"PLoS Biology","Title":"What Is Life—and How Do We Search for It in Other Worlds?","DOI":"10.1371/journal.pbio.0020302","OpenAlex ID":"W2059080845"},{"Rank":6,"Times cited":11,"Score (% of citing papers)":0.02217741935483871,"Year":2002,"Journal":"Biochimica et Biophysica Acta (BBA) - Biomembranes","Title":"Self-assembled vesicles of monocarboxylic acids and alcohols: conditions for stability and for the encapsulation of biopolymers","DOI":"10.1016/s0005-2736(01)00400-x","OpenAlex ID":"W2076968073"},{"Rank":7,"Times cited":11,"Score (% of citing papers)":0.02217741935483871,"Year":2010,"Journal":"Microbiology and Molecular Biology Reviews","Title":"Space Microbiology","DOI":"10.1128/mmbr.00016-09","OpenAlex ID":"W4211191954"},{"Rank":8,"Times cited":10,"Score (% of citing papers)":0.020161290322580645,"Year":2021,"Journal":"Nature Reviews Microbiology","Title":"Lipid biomarkers: molecular tools for illuminating the history of microbial life","DOI":"10.1038/s41579-021-00636-2","OpenAlex ID":"W3207682445"},{"Rank":9,"Times cited":10,"Score (% of citing papers)":0.020161290322580645,"Year":2024,"Journal":"Nature Ecology & Evolution","Title":"The nature of the last universal common ancestor and its impact on the early Earth system","DOI":"10.1038/s41559-024-02461-1","OpenAlex ID":"W4400589084"},{"Rank":10,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2011,"Journal":"Journal of Molecular Evolution","Title":"Monomer Abundance Distribution Patterns as a Universal Biosignature: Examples from Terrestrial and Digital Life","DOI":"10.1007/s00239-011-9429-4","OpenAlex ID":"W2137160588"},{"Rank":11,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2013,"Journal":"Nature Reviews Microbiology","Title":"Microbial life under extreme energy limitation","DOI":"10.1038/nrmicro2939","OpenAlex ID":"W2142073035"},{"Rank":12,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":1991,"Journal":"Microbiological Reviews","Title":"Iso- and anteiso-fatty acids in bacteria: biosynthesis, function, and taxonomic significance","DOI":"10.1128/mr.55.2.288-302.1991","OpenAlex ID":"W2151976860"},{"Rank":13,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2004,"Journal":"Proceedings of the National Academy of Sciences","Title":"Temperature dependence of metabolic rates for microbial growth, maintenance, and survival","DOI":"10.1073/pnas.0400522101","OpenAlex ID":"W2153339784"},{"Rank":14,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2016,"Journal":"Nature Microbiology","Title":"A new view of the tree of life","DOI":"10.1038/nmicrobiol.2016.48","OpenAlex ID":"W2315521535"},{"Rank":15,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2016,"Journal":"Nature Methods","Title":"DADA2: High-resolution sample inference from Illumina amplicon data","DOI":"10.1038/nmeth.3869","OpenAlex ID":"W2401404581"},{"Rank":16,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2017,"Journal":"Frontiers in Microbiology","Title":"Microbial Diversity in a Hypersaline Sulfate Lake: A Terrestrial Analog of Ancient Mars","DOI":"10.3389/fmicb.2017.01819","OpenAlex ID":"W2759800676"},{"Rank":17,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2017,"Journal":"Scientific Reports","Title":"Nanopore DNA Sequencing and Genome Assembly on the International Space Station","DOI":"10.1038/s41598-017-18364-0","OpenAlex ID":"W2949303487"},{"Rank":18,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2019,"Journal":"Proceedings of the Royal Society B Biological Sciences","Title":"Earth's earliest and deepest purported fossils may be iron-mineralized chemical gardens","DOI":"10.1098/rspb.2019.2410","OpenAlex ID":"W2991203929"},{"Rank":19,"Times cited":9,"Score (% of citing papers)":0.018145161290322582,"Year":2020,"Journal":"Frontiers in Microbiology","Title":"DNA Damage and Survival Time Course of Deinococcal Cell Pellets During 3 Years of Exposure to Outer Space","DOI":"10.3389/fmicb.2020.02050","OpenAlex ID":"W3080884831"},{"Rank":20,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2012,"Journal":"Nucleic Acids Research","Title":"The SILVA ribosomal RNA gene database project: improved data processing and web-based tools","DOI":"10.1093/nar/gks1219","OpenAlex ID":"W2034285706"},{"Rank":21,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2013,"Journal":"The ISME Journal","Title":"Bacterial growth at −15 °C; molecular insights from the permafrost bacterium Planococcus halocryophilus Or1","DOI":"10.1038/ismej.2013.8","OpenAlex ID":"W2040424396"},{"Rank":22,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2012,"Journal":"Proceedings of the National Academy of Sciences","Title":"Microbial life at −13 °C in the brine of an ice-sealed Antarctic lake","DOI":"10.1073/pnas.1208607109","OpenAlex ID":"W2068936118"},{"Rank":23,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2006,"Journal":"Philosophical Transactions of the Royal Society B: Biological Sciences","Title":"On the origin of biochemistry at an alkaline hydrothermal vent","DOI":"10.1098/rstb.2006.1881","OpenAlex ID":"W2125611981"},{"Rank":24,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2004,"Journal":"Critical Reviews in Biochemistry and Molecular Biology","Title":"Prebiotic Chemistry and the Origin of the RNA World","DOI":"10.1080/10409230490460765","OpenAlex ID":"W2133830966"},{"Rank":25,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2010,"Journal":"Cold Spring Harbor Perspectives in Biology","Title":"An Origin of Life on Mars","DOI":"10.1101/cshperspect.a003509","OpenAlex ID":"W2167070476"},{"Rank":26,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2007,"Journal":"Environmental Microbiology","Title":"Limits of life in MgCl 2 ‐containing environments: chaotropicity defines the window","DOI":"10.1111/j.1462-2920.2006.01212.x","OpenAlex ID":"W2170283407"},{"Rank":27,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2016,"Journal":"Life","Title":"Titan as the Abode of Life","DOI":"10.3390/life6010008","OpenAlex ID":"W2260830867"},{"Rank":28,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2017,"Journal":"Frontiers in Microbiology","Title":"EXPOSE-R2: The Astrobiological ESA Mission on Board of the International Space Station","DOI":"10.3389/fmicb.2017.01533","OpenAlex ID":"W2745733884"},{"Rank":29,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2018,"Journal":"Scientific Reports","Title":"Unprecedented rains decimate surface microbial communities in the hyperarid core of the Atacama Desert","DOI":"10.1038/s41598-018-35051-w","OpenAlex ID":"W2899630180"},{"Rank":30,"Times cited":8,"Score (% of citing papers)":0.016129032258064516,"Year":2019,"Journal":"Life","Title":"Methodologies for Analyzing Soluble Organic Compounds in Extraterrestrial Samples: Amino Acids, Amines, Monocarboxylic Acids, Aldehydes, and Ketones","DOI":"10.3390/life9020047","OpenAlex ID":"W2948737661"}],"2 Top B2 (cited by B1)":[{"Rank":1,"Times cited":217,"Score (% of citing papers)":0.033669511249030254,"Year":1990,"Journal":"Journal of Molecular Biology","Title":"Basic Local Alignment Search Tool","DOI":"10.1016/s0022-2836(05)80360-2","OpenAlex ID":"W2055043387"},{"Rank":2,"Times cited":196,"Score (% of citing papers)":0.030411171450737004,"Year":1997,"Journal":"Nucleic Acids Research","Title":"Gapped BLAST and PSI-BLAST: a new generation of protein database search programs","DOI":"10.1093/nar/25.17.3389","OpenAlex ID":"W2158714788"},{"Rank":3,"Times cited":170,"Score (% of citing papers)":0.026377036462373934,"Year":2010,"Journal":"Nature Methods","Title":"QIIME allows analysis of high-throughput community sequencing data","DOI":"10.1038/nmeth.f.303","OpenAlex ID":"W2072970694"},{"Rank":4,"Times cited":167,"Score (% of citing papers)":0.02591155934833204,"Year":2009,"Journal":"Applied and Environmental Microbiology","Title":"Introducing mothur: Open-Source, Platform-Independent, Community-Supported Software for Describing and Comparing Microbial Communities","DOI":"10.1128/aem.01541-09","OpenAlex ID":"W2108718991"},{"Rank":5,"Times cited":161,"Score (% of citing papers)":0.024980605120248255,"Year":2012,"Journal":"Nucleic Acids Research","Title":"The SILVA ribosomal RNA gene database project: improved data processing and web-based tools","DOI":"10.1093/nar/gks1219","OpenAlex ID":"W2034285706"},{"Rank":6,"Times cited":143,"Score (% of citing papers)":0.022187742435996898,"Year":1987,"Journal":"Molecular Biology and Evolution","Title":"The neighbor-joining method: a new method for reconstructing phylogenetic trees.","DOI":"10.1093/oxfordjournals.molbev.a040454","OpenAlex ID":"W2097706568"},{"Rank":7,"Times cited":137,"Score (% of citing papers)":0.021256788207913112,"Year":2004,"Journal":"Nucleic Acids Research","Title":"MUSCLE: multiple sequence alignment with high accuracy and high throughput","DOI":"10.1093/nar/gkh340","OpenAlex ID":"W2132926880"},{"Rank":8,"Times cited":130,"Score (% of citing papers)":0.02017067494181536,"Year":2004,"Journal":"Nucleic Acids Research","Title":"ARB: a software environment for sequence data","DOI":"10.1093/nar/gkh293","OpenAlex ID":"W2155806125"},{"Rank":9,"Times cited":124,"Score (% of citing papers)":0.019239720713731576,"Year":1990,"Journal":"Proceedings of the National Academy of Sciences","Title":"Towards a natural system of organisms: proposal for the domains Archaea, Bacteria, and Eucarya.","DOI":"10.1073/pnas.87.12.4576","OpenAlex ID":"W2166865790"},{"Rank":10,"Times cited":122,"Score (% of citing papers)":0.018929402637703645,"Year":2015,"Journal":"Genome Research","Title":"CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes","DOI":"10.1101/gr.186072.114","OpenAlex ID":"W2112364185"},{"Rank":11,"Times cited":116,"Score (% of citing papers)":0.01799844840961986,"Year":1998,"Journal":"Proceedings of the National Academy of Sciences","Title":"Prokaryotes: The unseen majority","DOI":"10.1073/pnas.95.12.6578","OpenAlex ID":"W2118001436"},{"Rank":12,"Times cited":107,"Score (% of citing papers)":0.01660201706749418,"Year":2010,"Journal":"BMC Bioinformatics","Title":"Prodigal: prokaryotic gene recognition and translation initiation site identification","DOI":"10.1186/1471-2105-11-119","OpenAlex ID":"W2143485490"},{"Rank":13,"Times cited":99,"Score (% of citing papers)":0.015360744763382467,"Year":1994,"Journal":"Nucleic Acids Research","Title":"CLUSTAL W: improving the sensitivity of progressive multiple sequence alignment through sequence weighting, position-specific gap penalties and weight matrix choice","DOI":"10.1093/nar/22.22.4673","OpenAlex ID":"W2106882534"},{"Rank":14,"Times cited":93,"Score (% of citing papers)":0.014429790535298682,"Year":2007,"Journal":"Applied and Environmental Microbiology","Title":"Naïve Bayesian Classifier for Rapid Assignment of rRNA Sequences into the New Bacterial Taxonomy","DOI":"10.1128/aem.00062-07","OpenAlex ID":"W2152885278"},{"Rank":15,"Times cited":90,"Score (% of citing papers)":0.013964313421256789,"Year":2012,"Journal":"Nature Methods","Title":"Fast gapped-read alignment with Bowtie 2","DOI":"10.1038/nmeth.1923","OpenAlex ID":"W2170551349"},{"Rank":16,"Times cited":89,"Score (% of citing papers)":0.013809154383242823,"Year":1987,"Journal":"Microbiological Reviews","Title":"Bacterial evolution","DOI":"10.1128/mr.51.2.221-271.1987","OpenAlex ID":"W4211022623"},{"Rank":17,"Times cited":87,"Score (% of citing papers)":0.013498836307214896,"Year":1988,"Journal":"Microbiological Reviews","Title":"Before enzymes and templates: theory of surface metabolism","DOI":"10.1128/mr.52.4.452-484.1988","OpenAlex ID":"W1924311576"},{"Rank":18,"Times cited":87,"Score (% of citing papers)":0.013498836307214896,"Year":1977,"Journal":"Proceedings of the National Academy of Sciences","Title":"Phylogenetic structure of the prokaryotic domain: The primary kingdoms","DOI":"10.1073/pnas.74.11.5088","OpenAlex ID":"W2098386120"},{"Rank":19,"Times cited":87,"Score (% of citing papers)":0.013498836307214896,"Year":2013,"Journal":"Molecular Biology and Evolution","Title":"MAFFT Multiple Sequence Alignment Software Version 7: Improvements in Performance and Usability","DOI":"10.1093/molbev/mst010","OpenAlex ID":"W2160378127"},{"Rank":20,"Times cited":83,"Score (% of citing papers)":0.012878200155159038,"Year":2007,"Journal":"Nucleic Acids Research","Title":"SILVA: a comprehensive online resource for quality checked and aligned ribosomal RNA sequence data compatible with ARB","DOI":"10.1093/nar/gkm864","OpenAlex ID":"W2091922579"},{"Rank":21,"Times cited":82,"Score (% of citing papers)":0.012723041117145074,"Year":1959,"Journal":"Canadian Journal of Biochemistry and Physiology","Title":"A RAPID METHOD OF TOTAL LIPID EXTRACTION AND PURIFICATION","DOI":"10.1139/y59-099","OpenAlex ID":"W2152311269"},{"Rank":22,"Times cited":82,"Score (% of citing papers)":0.012723041117145074,"Year":2013,"Journal":"Nature","Title":"Insights into the phylogeny and coding potential of microbial dark matter","DOI":"10.1038/nature12352","OpenAlex ID":"W2166123725"},{"Rank":23,"Times cited":79,"Score (% of citing papers)":0.012257564003103181,"Year":2010,"Journal":"PLoS ONE","Title":"FastTree 2 – Approximately Maximum-Likelihood Trees for Large Alignments","DOI":"10.1371/journal.pone.0009490","OpenAlex ID":"W2031611770"},{"Rank":24,"Times cited":78,"Score (% of citing papers)":0.012102404965089216,"Year":2014,"Journal":"Nature Methods","Title":"Fast and sensitive protein alignment using DIAMOND","DOI":"10.1038/nmeth.3176","OpenAlex ID":"W2045204781"},{"Rank":25,"Times cited":77,"Score (% of citing papers)":0.011947245927075252,"Year":2006,"Journal":"Proceedings of the National Academy of Sciences","Title":"Microbial diversity in the deep sea and the underexplored “rare biosphere”","DOI":"10.1073/pnas.0605127103","OpenAlex ID":"W2087671769"},{"Rank":26,"Times cited":76,"Score (% of citing papers)":0.011792086889061288,"Year":2008,"Journal":"Nature Reviews Microbiology","Title":"Hydrothermal vents and the origin of life","DOI":"10.1038/nrmicro1991","OpenAlex ID":"W1993130196"},{"Rank":27,"Times cited":74,"Score (% of citing papers)":0.01148176881303336,"Year":2006,"Journal":"Applied and Environmental Microbiology","Title":"Greengenes, a Chimera-Checked 16S rRNA Gene Database and Workbench Compatible with ARB","DOI":"10.1128/aem.03006-05","OpenAlex ID":"W1988925586"},{"Rank":28,"Times cited":74,"Score (% of citing papers)":0.01148176881303336,"Year":1997,"Journal":"Science","Title":"A Molecular View of Microbial Diversity and the Biosphere","DOI":"10.1126/science.276.5313.734","OpenAlex ID":"W2068687524"},{"Rank":29,"Times cited":73,"Score (% of citing papers)":0.011326609775019396,"Year":1976,"Journal":"Analytical Biochemistry","Title":"A Rapid and Sensitive Method for the Quantitation of Microgram Quantities of Protein Utilizing the Principle of Protein-Dye Binding","DOI":"10.1016/0003-2697(76)90527-3","OpenAlex ID":"W2128635872"},{"Rank":30,"Times cited":73,"Score (% of citing papers)":0.011326609775019396,"Year":2012,"Journal":"The ISME Journal","Title":"Ultra-high-throughput microbial community analysis on the Illumina HiSeq and MiSeq platforms","DOI":"10.1038/ismej.2012.8","OpenAlex ID":"W2166171121"}],"3 First-author groups":[{"Group":"Biology first author","Cited":"biology-journal works (B1)","A papers in group":117,"Comparison":"Biology first author -> biology-journal works (B1)","Citing papers":111,"Citations":3697,"Median age (years)":11,"Q1":5.0,"Q3":19.0,"Mean age":14.513389234514472,"Price index (<=5 y)":0.2575060860156884,"Price index 95% CI low":0.22087886538014415,"Price index 95% CI high":0.29678638941398866,"Median of per-paper median ages":11,"Mean of per-paper Price index":0.28757992988561504,"Citations older than 20 y":0.22694076278063294,"Negative ages (cited after citing year)":0},{"Group":"Biology first author","Cited":"non-biology journal works","A papers in group":117,"Comparison":"Biology first author -> non-biology journal works","Citing papers":113,"Citations":5375,"Median age (years)":10,"Q1":5.0,"Q3":18.0,"Mean age":13.565023255813953,"Price index (<=5 y)":0.2948837209302326,"Price index 95% CI low":0.27072486984381255,"Price index 95% CI high":0.3183765501691094,"Median of per-paper median ages":10.0,"Mean of per-paper Price index":0.31786053249582036,"Citations older than 20 y":0.19479069767441862,"Negative ages (cited after citing year)":0},{"Group":"Biology first author","Cited":"everything","A papers in group":117,"Comparison":"Biology first author -> everything","Citing papers":113,"Citations":9431,"Median age (years)":10,"Q1":5.0,"Q3":19.0,"Mean age":14.0332944544587,"Price index (<=5 y)":0.2783373979429541,"Price index 95% CI low":0.25547445255474455,"Price index 95% CI high":0.3042422963275644,"Median of per-paper median ages":10,"Mean of per-paper Price index":0.299560270229924,"Citations older than 20 y":0.20983988972537376,"Negative ages (cited after citing year)":0},{"Group":"Non-biology first author","Cited":"biology-journal works (B1)","A papers in group":449,"Comparison":"Non-biology first author -> biology-journal works (B1)","Citing papers":342,"Citations":4381,"Median age (years)":12,"Q1":6.0,"Q3":20.0,"Mean age":15.586852316822643,"Price index (<=5 y)":0.23784524081259986,"Price index 95% CI low":0.21715947649054776,"Price index 95% CI high":0.259033203125,"Median of per-paper median ages":12.0,"Mean of per-paper Price index":0.2610099075419695,"Citations older than 20 y":0.23738872403560832,"Negative ages (cited after citing year)":0},{"Group":"Non-biology first author","Cited":"non-biology journal works","A papers in group":449,"Comparison":"Non-biology first author -> non-biology journal works","Citing papers":427,"Citations":23781,"Median age (years)":10,"Q1":5.0,"Q3":18.0,"Mean age":13.613893444346328,"Price index (<=5 y)":0.29309112316555236,"Price index 95% CI low":0.2806848222902942,"Price index 95% CI high":0.30735129551519325,"Median of per-paper median ages":9,"Mean of per-paper Price index":0.32915471937250895,"Citations older than 20 y":0.20301921702199235,"Negative ages (cited after citing year)":0},{"Group":"Non-biology first author","Cited":"everything","A papers in group":449,"Comparison":"Non-biology first author -> everything","Citing papers":428,"Citations":29539,"Median age (years)":10,"Q1":5.0,"Q3":19.0,"Mean age":14.001387995531331,"Price index (<=5 y)":0.2824063103016351,"Price index 95% CI low":0.269837349610133,"Price index 95% CI high":0.2953461894257454,"Median of per-paper median ages":10.0,"Mean of per-paper Price index":0.31964756438451747,"Citations older than 20 y":0.20918108263651444,"Negative ages (cited after citing year)":4}],"3 Top B1, bio 1st author":[{"Rank":1,"Times cited":5,"Score (% of citing papers)":0.04504504504504504,"Year":2012,"Journal":"Proceedings of the National Academy of Sciences","Title":"Microbial life at −13 °C in the brine of an ice-sealed Antarctic lake","DOI":"10.1073/pnas.1208607109","OpenAlex ID":"W2068936118"},{"Rank":2,"Times cited":5,"Score (% of citing papers)":0.04504504504504504,"Year":2002,"Journal":"Biochimica et Biophysica Acta (BBA) - Biomembranes","Title":"Self-assembled vesicles of monocarboxylic acids and alcohols: conditions for stability and for the encapsulation of biopolymers","DOI":"10.1016/s0005-2736(01)00400-x","OpenAlex ID":"W2076968073"},{"Rank":3,"Times cited":5,"Score (% of citing papers)":0.04504504504504504,"Year":2006,"Journal":"Philosophical Transactions of the Royal Society B: Biological Sciences","Title":"On the origin of biochemistry at an alkaline hydrothermal vent","DOI":"10.1098/rstb.2006.1881","OpenAlex ID":"W2125611981"},{"Rank":4,"Times cited":5,"Score (% of citing papers)":0.04504504504504504,"Year":2017,"Journal":"Frontiers in Microbiology","Title":"In Situ Field Sequencing and Life Detection in Remote (79°26′N) Canadian High Arctic Permafrost Ice Wedge Microbial Communities","DOI":"10.3389/fmicb.2017.02594","OpenAlex ID":"W2781015736"},{"Rank":5,"Times cited":5,"Score (% of citing papers)":0.04504504504504504,"Year":2018,"Journal":"Scientific Reports","Title":"Unprecedented rains decimate surface microbial communities in the hyperarid core of the Atacama Desert","DOI":"10.1038/s41598-018-35051-w","OpenAlex ID":"W2899630180"},{"Rank":6,"Times cited":5,"Score (% of citing papers)":0.04504504504504504,"Year":2019,"Journal":"Frontiers in Microbiology","Title":"Living at the Extremes: Extremophiles and the Limits of Life in a Planetary Context","DOI":"10.3389/fmicb.2019.00780","OpenAlex ID":"W2936282025"},{"Rank":7,"Times cited":5,"Score (% of citing papers)":0.04504504504504504,"Year":2017,"Journal":"Scientific Reports","Title":"Nanopore DNA Sequencing and Genome Assembly on the International Space Station","DOI":"10.1038/s41598-017-18364-0","OpenAlex ID":"W2949303487"},{"Rank":8,"Times cited":5,"Score (% of citing papers)":0.04504504504504504,"Year":2020,"Journal":"Current Issues in Molecular Biology","Title":"Exploring Deep-Sea Brines as Potential Terrestrial Analogues of Oceans in the Icy Moons of the Outer Solar System","DOI":"10.21775/cimb.038.123","OpenAlex ID":"W2996998958"},{"Rank":9,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2015,"Journal":"Frontiers in Microbiology","Title":"Influence of Martian regolith analogs on the activity and growth of methanogenic archaea, with special regard to long-term desiccation","DOI":"10.3389/fmicb.2015.00210","OpenAlex ID":"W1992482436"},{"Rank":10,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2008,"Journal":"Nature Reviews Microbiology","Title":"Hydrothermal vents and the origin of life","DOI":"10.1038/nrmicro1991","OpenAlex ID":"W1993130196"},{"Rank":11,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2015,"Journal":"Life","Title":"Coupled Phases and Combinatorial Selection in Fluctuating Hydrothermal Pools: A Scenario to Guide Experimental Approaches to the Origin of Cellular Life","DOI":"10.3390/life5010872","OpenAlex ID":"W1993942594"},{"Rank":12,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2003,"Journal":"Nature Reviews Microbiology","Title":"Psychrophilic enzymes: hot topics in cold adaptation","DOI":"10.1038/nrmicro773","OpenAlex ID":"W2008913755"},{"Rank":13,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2013,"Journal":"The ISME Journal","Title":"Bacterial growth at −15 °C; molecular insights from the permafrost bacterium Planococcus halocryophilus Or1","DOI":"10.1038/ismej.2013.8","OpenAlex ID":"W2040424396"},{"Rank":14,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":1971,"Journal":"Die Naturwissenschaften","Title":"Selforganization of matter and the evolution of biological macromolecules","DOI":"10.1007/bf00623322","OpenAlex ID":"W2087895317"},{"Rank":15,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2007,"Journal":"Applied and Environmental Microbiology","Title":"Effect of Shadowing on Survival of Bacteria under Conditions Simulating the Martian Atmosphere and UV Radiation","DOI":"10.1128/aem.01973-07","OpenAlex ID":"W2113351150"},{"Rank":16,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2013,"Journal":"Nature Reviews Microbiology","Title":"Microbial life under extreme energy limitation","DOI":"10.1038/nrmicro2939","OpenAlex ID":"W2142073035"},{"Rank":17,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2010,"Journal":"Proceedings of the National Academy of Sciences","Title":"Solutes determine the temperature windows for microbial survival and growth","DOI":"10.1073/pnas.1000557107","OpenAlex ID":"W2150225684"},{"Rank":18,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2007,"Journal":"Environmental Microbiology","Title":"Limits of life in MgCl 2 ‐containing environments: chaotropicity defines the window","DOI":"10.1111/j.1462-2920.2006.01212.x","OpenAlex ID":"W2170283407"},{"Rank":19,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2016,"Journal":"Nature Methods","Title":"DADA2: High-resolution sample inference from Illumina amplicon data","DOI":"10.1038/nmeth.3869","OpenAlex ID":"W2401404581"},{"Rank":20,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2018,"Journal":"Life","Title":"Amphiphilic Compounds Assemble into Membranous Vesicles in Hydrothermal Hot Spring Water but Not in Seawater","DOI":"10.3390/life8020011","OpenAlex ID":"W2802080829"},{"Rank":21,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2021,"Journal":"Microbial Ecology","Title":"Spatial Variability of Microbial Communities and Salt Distributions Across a Latitudinal Aridity Gradient in the Atacama Desert","DOI":"10.1007/s00248-020-01672-w","OpenAlex ID":"W3120072513"},{"Rank":22,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2021,"Journal":"Life","Title":"Evaluating Alternatives to Water as Solvents for Life: The Example of Sulfuric Acid","DOI":"10.3390/life11050400","OpenAlex ID":"W3157514420"},{"Rank":23,"Times cited":4,"Score (% of citing papers)":0.036036036036036036,"Year":2010,"Journal":"Microbiology and Molecular Biology Reviews","Title":"Space Microbiology","DOI":"10.1128/mmbr.00016-09","OpenAlex ID":"W4211191954"},{"Rank":24,"Times cited":3,"Score (% of citing papers)":0.02702702702702703,"Year":2013,"Journal":"Journal of Geophysical Research: Biogeosciences","Title":"Molecular preservation in halite‐ and perchlorate‐rich hypersaline subsurface deposits in the Salar Grande basin (Atacama Desert, Chile): Implications for the search for molecular biomarkers on Mars","DOI":"10.1002/jgrg.20059","OpenAlex ID":"W1494250866"},{"Rank":25,"Times cited":3,"Score (% of citing papers)":0.02702702702702703,"Year":2009,"Journal":"Canadian Journal of Microbiology","Title":"Production of cryoprotectant extracellular polysaccharide substances (EPS) by the marine psychrophilic bacteriumColwellia psychrerythraeastrain 34H under extreme conditionsThis article is one of a selection of papers in the Special Issue on Polar and Alpine Microbiology.","DOI":"10.1139/w08-130","OpenAlex ID":"W1513654524"},{"Rank":26,"Times cited":3,"Score (% of citing papers)":0.02702702702702703,"Year":2015,"Journal":"Science","Title":"Systematic humanization of yeast genes reveals conserved functions and genetic modularity","DOI":"10.1126/science.aaa0769","OpenAlex ID":"W1561252486"},{"Rank":27,"Times cited":3,"Score (% of citing papers)":0.02702702702702703,"Year":2015,"Journal":"Microorganisms","Title":"The Effects of Perchlorates on the Permafrost Methanogens: Implication for Autotrophic Life on Mars","DOI":"10.3390/microorganisms3030518","OpenAlex ID":"W1664468942"},{"Rank":28,"Times cited":3,"Score (% of citing papers)":0.02702702702702703,"Year":2014,"Journal":"Environmental Microbiology","Title":"Microbial community of the deep‐sea brine L ake K ryos seawater–brine interface is active below the chaotropicity limit of life as revealed by recovery of mRNA","DOI":"10.1111/1462-2920.12587","OpenAlex ID":"W1919292148"},{"Rank":29,"Times cited":3,"Score (% of citing papers)":0.02702702702702703,"Year":2015,"Journal":"Environmental Microbiology","Title":"Every base matters: assessing small subunit rRNA primers for marine microbiomes with mock communities, time series and global field samples","DOI":"10.1111/1462-2920.13023","OpenAlex ID":"W1952026831"},{"Rank":30,"Times cited":3,"Score (% of citing papers)":0.02702702702702703,"Year":1998,"Journal":"Journal of Theoretical Biology","Title":"Biological Effects of High Ultraviolet Radiation on Early Earth—a Theoretical Evaluation","DOI":"10.1006/jtbi.1998.0738","OpenAlex ID":"W1971891252"}],"3 Top B1, non-bio 1st author":[{"Rank":1,"Times cited":22,"Score (% of citing papers)":0.06432748538011696,"Year":2008,"Journal":"Nature Reviews Microbiology","Title":"Hydrothermal vents and the origin of life","DOI":"10.1038/nrmicro1991","OpenAlex ID":"W1993130196"},{"Rank":2,"Times cited":13,"Score (% of citing papers)":0.038011695906432746,"Year":2019,"Journal":"Frontiers in Microbiology","Title":"Living at the Extremes: Extremophiles and the Limits of Life in a Planetary Context","DOI":"10.3389/fmicb.2019.00780","OpenAlex ID":"W2936282025"},{"Rank":3,"Times cited":11,"Score (% of citing papers)":0.03216374269005848,"Year":2016,"Journal":"Nature Microbiology","Title":"The physiology and habitat of the last universal common ancestor","DOI":"10.1038/nmicrobiol.2016.116","OpenAlex ID":"W2506780551"},{"Rank":4,"Times cited":10,"Score (% of citing papers)":0.029239766081871343,"Year":2004,"Journal":"PLoS Biology","Title":"What Is Life—and How Do We Search for It in Other Worlds?","DOI":"10.1371/journal.pbio.0020302","OpenAlex ID":"W2059080845"},{"Rank":5,"Times cited":9,"Score (% of citing papers)":0.02631578947368421,"Year":2011,"Journal":"Journal of Molecular Evolution","Title":"Monomer Abundance Distribution Patterns as a Universal Biosignature: Examples from Terrestrial and Digital Life","DOI":"10.1007/s00239-011-9429-4","OpenAlex ID":"W2137160588"},{"Rank":6,"Times cited":9,"Score (% of citing papers)":0.02631578947368421,"Year":2019,"Journal":"Proceedings of the Royal Society B Biological Sciences","Title":"Earth's earliest and deepest purported fossils may be iron-mineralized chemical gardens","DOI":"10.1098/rspb.2019.2410","OpenAlex ID":"W2991203929"},{"Rank":7,"Times cited":8,"Score (% of citing papers)":0.023391812865497075,"Year":2015,"Journal":"Life","Title":"Coupled Phases and Combinatorial Selection in Fluctuating Hydrothermal Pools: A Scenario to Guide Experimental Approaches to the Origin of Cellular Life","DOI":"10.3390/life5010872","OpenAlex ID":"W1993942594"},{"Rank":8,"Times cited":8,"Score (% of citing papers)":0.023391812865497075,"Year":2020,"Journal":"Life","Title":"Defining Lyfe in the Universe: From Three Privileged Functions to Four Pillars","DOI":"10.3390/life10040042","OpenAlex ID":"W3016927940"},{"Rank":9,"Times cited":8,"Score (% of citing papers)":0.023391812865497075,"Year":2021,"Journal":"Nature Reviews Microbiology","Title":"Lipid biomarkers: molecular tools for illuminating the history of microbial life","DOI":"10.1038/s41579-021-00636-2","OpenAlex ID":"W3207682445"},{"Rank":10,"Times cited":7,"Score (% of citing papers)":0.02046783625730994,"Year":1991,"Journal":"Microbiological Reviews","Title":"Iso- and anteiso-fatty acids in bacteria: biosynthesis, function, and taxonomic significance","DOI":"10.1128/mr.55.2.288-302.1991","OpenAlex ID":"W2151976860"},{"Rank":11,"Times cited":7,"Score (% of citing papers)":0.02046783625730994,"Year":2006,"Journal":"Philosophical Transactions of the Royal Society B Biological Sciences","Title":"Fossil evidence of Archaean life","DOI":"10.1098/rstb.2006.1834","OpenAlex ID":"W2159170019"},{"Rank":12,"Times cited":7,"Score (% of citing papers)":0.02046783625730994,"Year":2019,"Journal":"Life","Title":"Methodologies for Analyzing Soluble Organic Compounds in Extraterrestrial Samples: Amino Acids, Amines, Monocarboxylic Acids, Aldehydes, and Ketones","DOI":"10.3390/life9020047","OpenAlex ID":"W2948737661"},{"Rank":13,"Times cited":7,"Score (% of citing papers)":0.02046783625730994,"Year":2010,"Journal":"Microbiology and Molecular Biology Reviews","Title":"Space Microbiology","DOI":"10.1128/mmbr.00016-09","OpenAlex ID":"W4211191954"},{"Rank":14,"Times cited":7,"Score (% of citing papers)":0.02046783625730994,"Year":2024,"Journal":"Nature Ecology & Evolution","Title":"The nature of the last universal common ancestor and its impact on the early Earth system","DOI":"10.1038/s41559-024-02461-1","OpenAlex ID":"W4400589084"},{"Rank":15,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":2006,"Journal":"Microbial Ecology","Title":"Hypolithic Cyanobacteria, Dry Limit of Photosynthesis, and Microbial Ecology in the Hyperarid Atacama Desert","DOI":"10.1007/s00248-006-9055-7","OpenAlex ID":"W2029472298"},{"Rank":16,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":2012,"Journal":"Nucleic Acids Research","Title":"The SILVA ribosomal RNA gene database project: improved data processing and web-based tools","DOI":"10.1093/nar/gks1219","OpenAlex ID":"W2034285706"},{"Rank":17,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":2010,"Journal":"Cold Spring Harbor Perspectives in Biology","Title":"The Hadean-Archaean Environment","DOI":"10.1101/cshperspect.a002527","OpenAlex ID":"W2065361798"},{"Rank":18,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":1960,"Journal":"Biochemical and Biophysical Research Communications","Title":"Synthesis of adenine from ammonium cyanide","DOI":"10.1016/0006-291x(60)90138-8","OpenAlex ID":"W2085082361"},{"Rank":19,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":2011,"Journal":"Physics of Life Reviews","Title":"Formamide and the origin of life","DOI":"10.1016/j.plrev.2011.12.002","OpenAlex ID":"W2095429191"},{"Rank":20,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":2006,"Journal":"Philosophical Transactions of the Royal Society B Biological Sciences","Title":"Phosphorus in prebiotic chemistry","DOI":"10.1098/rstb.2006.1901","OpenAlex ID":"W2128329973"},{"Rank":21,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":2015,"Journal":"Nature Reviews Microbiology","Title":"Microbial ecology of the cryosphere: sea ice and glacial habitats","DOI":"10.1038/nrmicro3522","OpenAlex ID":"W2178019041"},{"Rank":22,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":2018,"Journal":"Life","Title":"Catalytic/Protective Properties of Martian Minerals and Implications for Possible Origin of Life on Mars","DOI":"10.3390/life8040056","OpenAlex ID":"W2895885269"},{"Rank":23,"Times cited":6,"Score (% of citing papers)":0.017543859649122806,"Year":2020,"Journal":"Frontiers in Microbiology","Title":"DNA Damage and Survival Time Course of Deinococcal Cell Pellets During 3 Years of Exposure to Outer Space","DOI":"10.3389/fmicb.2020.02050","OpenAlex ID":"W3080884831"},{"Rank":24,"Times cited":5,"Score (% of citing papers)":0.014619883040935672,"Year":2006,"Journal":"FEMS Microbiology Ecology","Title":"Microbial life in glacial ice and implications for a cold origin of life","DOI":"10.1111/j.1574-6941.2006.00234.x","OpenAlex ID":"W1853987269"},{"Rank":25,"Times cited":5,"Score (% of citing papers)":0.014619883040935672,"Year":2014,"Journal":"Applied and Environmental Microbiology","Title":"Raman Spectroscopy of Microbial Pigments","DOI":"10.1128/aem.00699-14","OpenAlex ID":"W1995800627"},{"Rank":26,"Times cited":5,"Score (% of citing papers)":0.014619883040935672,"Year":2004,"Journal":"Philosophical Transactions of the Royal Society B Biological Sciences","Title":"Life at low water activity","DOI":"10.1098/rstb.2004.1502","OpenAlex ID":"W2024550011"},{"Rank":27,"Times cited":5,"Score (% of citing papers)":0.014619883040935672,"Year":1998,"Journal":"Proceedings of the National Academy of Sciences","Title":"Prokaryotes: The unseen majority","DOI":"10.1073/pnas.95.12.6578","OpenAlex ID":"W2118001436"},{"Rank":28,"Times cited":5,"Score (% of citing papers)":0.014619883040935672,"Year":2004,"Journal":"Critical Reviews in Biochemistry and Molecular Biology","Title":"Prebiotic Chemistry and the Origin of the RNA World","DOI":"10.1080/10409230490460765","OpenAlex ID":"W2133830966"},{"Rank":29,"Times cited":5,"Score (% of citing papers)":0.014619883040935672,"Year":2010,"Journal":"Cold Spring Harbor Perspectives in Biology","Title":"Mineral Surfaces, Geochemical Complexities, and the Origins of Life","DOI":"10.1101/cshperspect.a002162","OpenAlex ID":"W2140392957"},{"Rank":30,"Times cited":5,"Score (% of citing papers)":0.014619883040935672,"Year":2013,"Journal":"Nature Reviews Microbiology","Title":"Microbial life under extreme energy limitation","DOI":"10.1038/nrmicro2939","OpenAlex ID":"W2142073035"}],"period":["2021-11-01","2026-10-31"],"download":"experiments-data/citation_age_2021-11-01_2026-10-31.xlsx"};
+const K = DATA.site.keyed, H = DATA.site.hist, C = DATA.counts;
+const RECENT = DATA.site.recent_period.join('–');
+const state = {bio: 'b1_b2', top: 10};
+
+const $ = id => document.getElementById(id);
+const SVG = new Set(['svg', 'g', 'line', 'path', 'rect', 'circle', 'text']);
+// el('tag', {attr: value, text: 'textContent', onclick: fn}, ...children): every string goes in as text, never as HTML
+function el(tag, attrs, ...kids) {
+  const n = SVG.has(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c);
+  return n;
+}
+const num = n => n.toLocaleString('en-US');
+const pct = (x, d = 1) => (100 * x).toFixed(d) + '%';
+const years = x => (Number.isInteger(x) ? String(x) : x.toFixed(1));
+const ci = r => `${pct(r['Price index 95% CI low'])} to ${pct(r['Price index 95% CI high'])}`;
+const price = r => r['Price index (<=5 y)'];
+const median = r => r['Median age (years)'];
+
+// ---- tooltip: value first, name second
+const tip = $('tip');
+function showTip(evt, head, rows) {
+  tip.replaceChildren(el('div', {class: 'th', text: head}),
+    ...rows.map(r => el('div', {class: 'tr'}, r.key ? el('i', {class: 'key line ' + r.key}) : null, el('b', {text: r.value}), el('span', {class: 'nm', text: r.name}))));
+  tip.style.display = 'block';
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  const pt = evt.clientX == null ? evt.target.getBoundingClientRect() : {left: evt.clientX, top: evt.clientY};
+  let x = pt.left + pad, y = pt.top + pad;
+  if (x + w > innerWidth - 8) x = pt.left - w - pad;
+  if (y + h > innerHeight - 8) y = pt.top - h - pad;
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = Math.max(8, y) + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+const hover = (node, head, rows) => {
+  node.setAttribute('tabindex', '0');
+  for (const t of ['pointermove', 'focus']) node.addEventListener(t, e => showTip(e, head(), rows()));
+  for (const t of ['pointerleave', 'blur']) node.addEventListener(t, hideTip);
+  return node;
+};
+
+function seg(host, options, get, set) {
+  host.replaceChildren(...options.map(([value, label]) => el('button', {type: 'button', text: label, 'aria-pressed': String(get() === value),
+    onclick: () => { set(value); render(); }})));
+}
+function table(host, cols, rows) {
+  host.replaceChildren(el('table', null,
+    el('thead', null, el('tr', null, cols.map(c => el('th', {text: c.name, class: c.num ? 'num' : null})))),
+    el('tbody', null, rows.map(r => el('tr', null, cols.map(c => el('td', {text: c.get(r), class: c.num ? 'num' : null})))))));
+}
+function tile(label, value, unit, note, key) {
+  return el('div', {class: 'tile'}, el('div', {class: 'label'}, key ? el('i', {class: 'key ' + key}) : null, el('span', {text: label})),
+    el('div', {class: 'value'}, value, unit ? el('small', {text: unit}) : null), note ? el('div', {class: 'note', text: note}) : null);
+}
+const bioLabel = () => state.bio === 'b1_b2' ? 'Biology works citing biology (B1 → B2)' : `Biology works of ${RECENT} citing biology (B1 → B2)`;
+
+// ---- overview
+function renderOverview() {
+  const [from, to] = DATA.period;
+  $('lead').textContent = `Papers published online ${from} to ${to} in ${DATA.meta.journals.join(' and ')}, the biology they cite, and the biology that cites in turn. Generated ${DATA.site.generated}.`;
+  $('dl').href = DATA.download;
+  const set = (name, n, what) => el('div', {class: 'set'}, el('div', {class: 'name', text: name}), el('div', {class: 'n', text: num(n)}), el('div', {class: 'what', text: what}));
+  const arrow = (n, what) => el('div', {class: 'arrow'}, el('b', {text: '→'}), `${num(n)} ${what}`);
+  $('chain').replaceChildren(
+    set('A · astrobiology papers', C['A papers'], Object.entries(C['A papers by journal']).map(([j, n]) => `${j}: ${n}`).join(' · ')),
+    arrow(K.a_b1.Citations, 'citations'),
+    set('B1 · biology works A cites', C['B1 works'], `works in biology journals, cited by ${num(C['A papers citing >= 1 B1'])} of the A papers`),
+    arrow(C['B1 -> B2 citations'], 'citations'),
+    set('B2 · biology works B1 cites', C['B2 works'], `works in biology journals, cited by ${num(C['B1 works citing >= 1 B2'])} of the B1 works`));
+  const a = K.a_b1, b = K.b1_b2, br = K.b1_b2_recent, ov = DATA['2 Top-list overlap'], g = DATA['3 First-author groups'].filter(r => r.Cited.startsWith('biology'));
+  const li = (title, text) => el('li', null, el('b', {text: title + ' '}), text);
+  $('summary').replaceChildren(
+    li('Citation age.', `Astrobiology cites older biology than biology does: median age ${years(median(a))} years against ${years(median(b))}, ` +
+      `and ${pct(price(a), 0)} of citations within 5 years against ${pct(price(b), 0)} (${pct(price(br), 0)} for biology works of the same years, ${RECENT}).`),
+    li('Most-cited works.', `The two top lists barely overlap: ${ov[0]['Top 10: works in both']} of the top 10 and ${ov[0]['Top 30: works in both']} of the top 30 are on both.`),
+    li("First author's field.", `No clear difference: ${pct(price(g[0]), 0)} of the biology citations of biologist-led papers are within 5 years, ` +
+      `against ${pct(price(g[1]), 0)} for the others, and the intervals overlap.`));
+}
+
+// ---- experiment 1
+function lineChart(host, series) {
+  const W = host.clientWidth, Ht = 300, m = {l: 44, r: 12, t: 10, b: 40}, n = series[0].shares.length;
+  const top = Math.max(...series.flatMap(s => s.shares)), step = top > 0.12 ? 0.05 : 0.02, ymax = Math.ceil(top / step) * step;
+  const x = i => m.l + i * (W - m.l - m.r) / (n - 1), y = v => m.t + (1 - v / ymax) * (Ht - m.t - m.b);
+  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': 'Line chart: share of citations at each citation age, for astrobiology papers citing biology and for biology works citing biology. The numbers are in the table below.'});
+  for (let v = 0; v <= ymax + 1e-9; v += step)
+    svg.append(el('line', {class: v ? 'gridline' : 'axisline', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v)}),
+      el('text', {x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', text: pct(v, 0)}));
+  for (let i = 0; i < n; i += W < 520 ? 10 : 5)
+    svg.append(el('text', {x: x(i), y: Ht - m.b + 17, 'text-anchor': 'middle', text: i}));
+  svg.append(el('text', {x: (m.l + W - m.r) / 2, y: Ht - 4, 'text-anchor': 'middle', text: 'Age of the cited work when cited (years)'}));
+  const hair = el('line', {class: 'hair', y1: m.t, y2: Ht - m.b, visibility: 'hidden'});
+  svg.append(hair);
+  const dots = series.map(s => {
+    svg.append(el('path', {d: s.shares.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(''), fill: 'none',
+      style: `stroke:var(--${s.color});stroke-width:2;stroke-linejoin:round;stroke-linecap:round`}));
+    return el('circle', {r: 4.5, style: `fill:var(--${s.color});stroke:var(--raised);stroke-width:2`, visibility: 'hidden'});
+  });
+  svg.append(...dots);
+  const hit = el('rect', {class: 'hit', x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, style: 'fill:transparent'});
+  hit.addEventListener('pointermove', e => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - host.getBoundingClientRect().left - m.l) / ((W - m.l - m.r) / (n - 1)))));
+    hair.setAttribute('x1', x(i)); hair.setAttribute('x2', x(i)); hair.setAttribute('visibility', 'visible');
+    dots.forEach((d, k) => { d.setAttribute('cx', x(i)); d.setAttribute('cy', y(series[k].shares[i])); d.setAttribute('visibility', 'visible'); });
+    showTip(e, i ? `${i} year${i > 1 ? 's' : ''} old` : 'Same year (or cited before its final publication year)',
+      series.map(s => ({key: s.key, value: pct(s.shares[i]), name: s.short})));
+  });
+  hit.addEventListener('pointerleave', () => { hideTip(); hair.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
+  svg.append(hit);
+  host.replaceChildren(svg);
+}
+
+function fieldChart(host, rows, ref) {
+  const W = host.clientWidth, narrow = W < 560, lab = narrow ? 0 : 230, rowH = narrow ? 44 : 30, m = {l: lab + 4, r: 54, t: 26, b: 30};
+  const Ht = m.t + rows.length * rowH + m.b, xmax = Math.ceil(Math.max(price(ref), ...rows.map(r => price(r.row))) * 10 + 0.5) / 10;
+  const x = v => m.l + v / xmax * (W - m.l - m.r);
+  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': 'Bar chart: Price index of the works astrobiology papers cite, by field of the cited work. The numbers are in the table below.'});
+  for (let v = 0; v <= xmax + 1e-9; v += 0.1)
+    svg.append(el('line', {class: v ? 'gridline' : 'axisline', x1: x(v), x2: x(v), y1: m.t, y2: Ht - m.b}),
+      el('text', {x: x(v), y: Ht - m.b + 16, 'text-anchor': 'middle', text: pct(v, 0)}));
+  rows.forEach((r, i) => {
+    const y0 = m.t + i * rowH, by = y0 + (narrow ? 22 : 8), w = Math.max(2, x(price(r.row)) - m.l), h = 14;
+    svg.append(el('text', {class: 'rowlabel', x: narrow ? m.l : lab - 8, y: narrow ? y0 + 14 : by + 11, 'text-anchor': narrow ? 'start' : 'end', text: r.name}));
+    svg.append(el('path', {d: `M${m.l} ${by}h${w - 4}a4 4 0 0 1 4 4v${h - 8}a4 4 0 0 1 -4 4h${-(w - 4)}z`, style: 'fill:var(--s1)'}));
+    svg.append(el('text', {class: 'val', x: m.l + w + 6, y: by + 11, text: pct(price(r.row))}));
+    svg.append(hover(el('rect', {class: 'hit', x: 0, y: y0, width: W, height: rowH}), () => `Astrobiology papers citing ${r.name}`, () => [
+      {value: pct(price(r.row)), name: `of citations within 5 years (95% interval ${ci(r.row)})`},
+      {value: years(median(r.row)) + ' years', name: 'median citation age'},
+      {value: num(r.row.Citations), name: `citations from ${num(r.row['Citing papers'])} papers`}]));
+  });
+  svg.append(el('line', {class: 'ref', x1: x(price(ref)), x2: x(price(ref)), y1: m.t - 6, y2: Ht - m.b}),
+    el('text', {x: x(price(ref)), y: m.t - 12, 'text-anchor': x(price(ref)) > W - 150 ? 'end' : 'middle', text: `Biology citing biology: ${pct(price(ref))}`}));
+  host.replaceChildren(svg);
+}
+
+function renderExp1() {
+  const a = K.a_b1, b = K[state.bio], hb = H[state.bio];
+  seg($('bioFilter'), [['b1_b2', 'All B1 works'], ['b1_b2_recent', `B1 works published ${RECENT}`]], () => state.bio, v => { state.bio = v; });
+  $('lg2').textContent = bioLabel();
+  $('tiles1').replaceChildren(
+    tile('Astrobiology citing biology: median age', years(median(a)), 'years', `middle half ${years(a.Q1)} to ${years(a.Q3)} years`, 'k1'),
+    tile('Biology citing biology: median age', years(median(b)), 'years', `middle half ${years(b.Q1)} to ${years(b.Q3)} years`, 'k2'),
+    tile('Astrobiology citing biology: within 5 years', pct(price(a)), '', `95% interval ${ci(a)}`, 'k1'),
+    tile('Biology citing biology: within 5 years', pct(price(b)), '', `95% interval ${ci(b)}`, 'k2'));
+  lineChart($('ageChart'), [{color: 's1', key: 'k1', short: 'astrobiology citing biology', shares: H.a_b1.shares},
+    {color: 's2', key: 'k2', short: 'biology citing biology', shares: hb.shares}]);
+  $('ageNote').textContent = `Not shown: citations older than 40 years, ${pct(H.a_b1.older)} of astrobiology's and ${pct(hb.older)} of biology's. ` +
+    `Based on ${num(a.Citations)} citations from ${num(a['Citing papers'])} astrobiology papers and ${num(b.Citations)} citations from ${num(b['Citing papers'])} biology works.`;
+  table($('ageTable'), [{name: 'Age (years)', get: r => r.i, num: true}, {name: 'Astrobiology citing biology', get: r => pct(H.a_b1.shares[r.i], 2), num: true},
+    {name: bioLabel(), get: r => pct(hb.shares[r.i], 2), num: true}], H.a_b1.shares.map((_, i) => ({i})));
+  const fields = Object.keys(K).filter(k => k.startsWith('a_field:')).map(k => ({name: k.slice(8), row: K[k]})).sort((p, q) => price(q.row) - price(p.row));
+  fieldChart($('fieldChart'), fields, b);
+  const own = K['a_field:Astrobiology'], bio = K['a_field:Biology'];
+  $('finding1').replaceChildren(el('b', {text: 'Reading. '}),
+    `Astrobiology papers cite their own field about as recently as biology cites biology (${pct(price(own), 0)} within 5 years). ` +
+    `What they cite from outside is older: ${pct(price(bio), 0)} for biology, and similar for geoscience, chemistry and physics. ` +
+    `Limiting the biology side to works of ${RECENT} narrows the gap but does not close it (${pct(price(K.b1_b2_recent), 0)}).`);
+  table($('table1'), [
+    {name: 'Comparison', get: r => r.Comparison}, {name: 'Citing papers', get: r => num(r['Citing papers']), num: true},
+    {name: 'Citations', get: r => num(r.Citations), num: true}, {name: 'Median age', get: r => years(median(r)), num: true},
+    {name: 'Middle half', get: r => `${years(r.Q1)} to ${years(r.Q3)}`, num: true}, {name: 'Mean age', get: r => r['Mean age'].toFixed(1), num: true},
+    {name: 'Within 5 years', get: r => pct(price(r)), num: true}, {name: '95% interval', get: ci, num: true},
+    {name: 'Older than 20 years', get: r => pct(r['Citations older than 20 y']), num: true}], DATA['1 Citation age']);
+}
+
+// ---- top lists (experiments 2 and 3)
+function topList(title, sub, rows, key, other, max) {
+  const inOther = new Set(other.map(r => r['OpenAlex ID']));
+  return el('div', {class: 'toplist'}, el('h4', null, el('i', {class: 'key ' + key}), el('span', {text: title})), el('div', {class: 'lsub', text: sub}),
+    el('ol', null, rows.map(r => {
+      const score = r['Score (% of citing papers)'];
+      const name = r.DOI ? el('a', {href: 'https://doi.org/' + r.DOI, target: '_blank', rel: 'noopener', text: r.Title || r.DOI}) : el('span', {text: r.Title || '(untitled)'});
+      return el('li', null, el('span', {class: 'rank', text: r.Rank}),
+        el('div', null, el('div', {class: 'ttl'}, name, inOther.has(r['OpenAlex ID']) ? el('span', {class: 'both', text: 'on both lists'}) : null),
+          el('div', {class: 'meta', text: [r.Journal, r.Year].filter(Boolean).join(' · ')})),
+        el('div', {class: 'score'}, el('div', {text: pct(score)}), el('div', {class: 'cnt', text: `${num(r['Times cited'])} papers`}),
+          el('div', {class: 'bar ' + key, style: `width:${(100 * score / max).toFixed(1)}%`})));
+    })));
+}
+function listPair(host, left, right) {
+  const l = left.rows.slice(0, state.top), r = right.rows.slice(0, state.top);
+  const max = Math.max(...l.concat(r).map(x => x['Score (% of citing papers)']));
+  host.replaceChildren(topList(left.title, left.sub, l, left.key, r, max), topList(right.title, right.sub, r, right.key, l, max));
+}
+
+function renderExp2() {
+  const ov = DATA['2 Top-list overlap'][0], conc = DATA['2 Concentration'];
+  $('tiles2').replaceChildren(
+    ...[10, 20, 30].map(k => tile(`On both top-${k} lists`, String(ov[`Top ${k}: works in both`]), `of ${k}`)),
+    tile('Cited by only one paper', pct(conc[0]['Cited once (share of works)'], 0), '', `of the works astrobiology cites; ${pct(conc[1]['Cited once (share of works)'], 0)} of those biology cites`));
+  seg($('topFilter'), [10, 20, 30].map(k => [k, String(k)]), () => state.top, v => { state.top = v; });
+  listPair($('lists2'),
+    {title: 'Biology works astrobiology cites most', sub: `B1, scored over ${num(conc[0]['Citing papers'])} astrobiology papers`, rows: DATA['2 Top B1 (cited by A)'], key: 'k1'},
+    {title: 'Biology works those works cite most', sub: `B2, scored over ${num(conc[1]['Citing papers'])} B1 works`, rows: DATA['2 Top B2 (cited by B1)'], key: 'k2'});
+  $('finding2').replaceChildren(el('b', {text: 'Reading. '}),
+    `Astrobiology's list is led by reviews on the origin of life and on life in extreme environments; biology's list is led by sequence-analysis methods and databases. ` +
+    `Both are spread thin: the top work reaches ${pct(DATA['2 Top B1 (cited by A)'][0]['Score (% of citing papers)'])} of the astrobiology papers ` +
+    `and ${pct(DATA['2 Top B2 (cited by B1)'][0]['Score (% of citing papers)'])} of the biology works, and the top-10 average is ${pct(conc[0]['Top 10: mean score'])} against ${pct(conc[1]['Top 10: mean score'])}.`);
+}
+
+// ---- experiment 3
+function groupChart(host, rows) {
+  const W = host.clientWidth, narrow = W < 560, lab = narrow ? 150 : 250, rowH = 28, headH = 26, m = {l: lab + 4, r: 60, t: 4, b: 30};
+  const targets = [...new Set(rows.map(r => r.Cited))];
+  const Ht = m.t + targets.length * headH + rows.length * rowH + m.b;
+  const xmax = Math.ceil(Math.max(...rows.map(r => r['Price index 95% CI high'])) * 10 + 0.2) / 10, x = v => m.l + v / xmax * (W - m.l - m.r);
+  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': 'Dot and interval chart: Price index of the citations of biologist-led and other astrobiology papers. The numbers are in the table below.'});
+  for (let v = 0; v <= xmax + 1e-9; v += 0.1)
+    svg.append(el('line', {class: v ? 'gridline' : 'axisline', x1: x(v), x2: x(v), y1: m.t, y2: Ht - m.b}),
+      el('text', {x: x(v), y: Ht - m.b + 16, 'text-anchor': 'middle', text: pct(v, 0)}));
+  let y0 = m.t;
+  for (const t of targets) {
+    svg.append(el('rect', {x: 0, y: y0, width: m.l - 4, height: headH, style: 'fill:var(--raised)'}),
+      el('text', {class: 'grouplabel', x: 0, y: y0 + 18, text: 'Citing ' + t.replace(' (B1)', '')}));
+    y0 += headH;
+    for (const r of rows.filter(r => r.Cited === t)) {
+      const cy = y0 + rowH / 2;
+      svg.append(el('text', {class: 'rowlabel', x: lab - 8, y: cy + 4, 'text-anchor': 'end', text: narrow ? r.Group.replace(' first author', '-led') : r.Group}),
+        el('line', {x1: x(r['Price index 95% CI low']), x2: x(r['Price index 95% CI high']), y1: cy, y2: cy, style: 'stroke:var(--s1);stroke-width:2;stroke-linecap:round;opacity:.55'}),
+        el('circle', {cx: x(price(r)), cy, r: 5, style: 'fill:var(--s1);stroke:var(--raised);stroke-width:2'}),
+        el('text', {class: 'val', x: x(r['Price index 95% CI high']) + 8, y: cy + 4, text: pct(price(r))}),
+        hover(el('rect', {class: 'hit', x: 0, y: y0, width: W, height: rowH}), () => `${r.Group}, citing ${t.replace(' (B1)', '')}`, () => [
+          {value: pct(price(r)), name: `of citations within 5 years (95% interval ${ci(r)})`},
+          {value: years(median(r)) + ' years', name: 'median citation age'},
+          {value: num(r.Citations), name: `citations from ${num(r['Citing papers'])} papers`}]));
+      y0 += rowH;
+    }
+  }
+  host.replaceChildren(svg);
+}
+
+function renderExp3() {
+  const rows = DATA['3 First-author groups'], g = C['First-author groups'], left = Object.entries(C).find(([k]) => k.startsWith('A papers left out'))[1];
+  const bio = rows.filter(r => r.Cited.startsWith('biology')), conc = DATA['2 Concentration'], ov = DATA['2 Top-list overlap'][1];
+  $('tiles3').replaceChildren(
+    tile('Biology first author', num(g['Biology first author']), 'papers'), tile('Non-biology first author', num(g['Non-biology first author']), 'papers'),
+    tile('Not grouped', num(left), 'papers', 'first author has fewer than 3 journal papers'),
+    tile('Median age of the biology they cite', `${years(median(bio[0]))} vs ${years(median(bio[1]))}`, 'years', 'biology-led vs other papers'));
+  groupChart($('groupChart'), rows);
+  $('finding3').replaceChildren(el('b', {text: 'Reading. '}),
+    `Papers led by non-biologists cite slightly older biology (${pct(price(bio[1]))} within 5 years against ${pct(price(bio[0]))}), in the direction of the hypothesis, ` +
+    `but the intervals overlap, so this run does not show a difference. For everything outside biology the two groups are the same. ` +
+    `Their most-cited biology works differ: ${ov['Top 10: works in both']} of the top 10 and ${ov['Top 30: works in both']} of the top 30 are shared, ` +
+    `though the biologist-led list is nearly flat (many ties), so its order is unstable.`);
+  table($('table3'), [
+    {name: 'First author', get: r => r.Group}, {name: 'Citing', get: r => r.Cited}, {name: 'Citing papers', get: r => num(r['Citing papers']), num: true},
+    {name: 'Citations', get: r => num(r.Citations), num: true}, {name: 'Median age', get: r => years(median(r)), num: true},
+    {name: 'Mean age', get: r => r['Mean age'].toFixed(1), num: true}, {name: 'Within 5 years', get: r => pct(price(r)), num: true}, {name: '95% interval', get: ci, num: true}], rows);
+  listPair($('lists3'),
+    {title: 'Biology first author', sub: `scored over ${num(conc[2]['Citing papers'])} papers`, rows: DATA['3 Top B1, bio 1st author'], key: 'k1'},
+    {title: 'Non-biology first author', sub: `scored over ${num(conc[3]['Citing papers'])} papers`, rows: DATA['3 Top B1, non-bio 1st author'], key: 'k1'});
+}
+
+function renderMethod() {
+  const sk = C['A citations skipped'];
+  const items = [
+    ['The three sets', `A: papers published online in the period in ${DATA.meta.journals.join(' and ')} (Crossref). B1: works A cites that are in biology journals. B2: works B1 cites that are in biology journals.`],
+    ['Biology journal', 'Same rules as the Field Sheets: a journal\'s field comes from its SCImago subject categories, with OpenAlex topics as fallback; a paper in a multidisciplinary journal (Nature, Science, PNAS…) takes the field of its own OpenAlex topic.'],
+    ['Citation age', 'Year of the citing paper minus year of the cited work, in whole years. A uses the online publication year; all other years are OpenAlex publication years. A few ages are negative (a work cited before the year it is dated to) and count as within 5 years.'],
+    ['Intervals', 'The 95% intervals of the Price index come from resampling citing papers 1,000 times (bootstrap), so a paper with a long reference list counts as one unit.'],
+    ['First author\'s field', 'The field with the largest share of the first author\'s journal papers (OpenAlex, profiles merged by ORCID). A tie that includes biology counts as biology. First authors with fewer than 3 journal papers are not grouped.'],
+    ['B1 is not a random sample', 'B1 holds the biology works that astrobiology chose to cite, published over many decades. "Biology citing biology" here means those works\' own reference lists, not biology as a whole.'],
+    ['References without a DOI', `${num(sk['no DOI'])} of A's references have no DOI and are left out, and ${num(sk['not found in OpenAlex'])} were not found in OpenAlex. These are mostly books and older works, so astrobiology's true citation ages are probably somewhat higher than shown.`],
+    ['Reference lists of B1', `Taken from OpenAlex: ${num(C['B1 works with a reference list in OpenAlex'])} of the ${num(C['B1 works'])} B1 works have one, and OpenAlex's lists can be incomplete, more so for older works.`],
+    ['Sources', 'Crossref (papers and reference lists of A), OpenAlex (cited works, reference lists of B1, authors, topics), SCImago Journal Rank (journal subject categories).'],
+  ];
+  $('methodList').replaceChildren(...items.flatMap(([k, v]) => [el('dt', {text: k}), el('dd', {text: v})]));
+}
+
+function render() { renderExp1(); renderExp2(); renderExp3(); }
+renderOverview(); renderMethod(); render();
+let resizeTimer;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 120); });
+addEventListener('scroll', hideTip, {passive: true});
+</script>
+</body>
+</html>

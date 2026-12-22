@@ -53,6 +53,15 @@ and the field of every journal involved: each author's publication list split by
 each cited work's field taken from its journal. The page shows every sheet of the workbook and links
 the Excel file ([`data/`](data/)). The README tab on the page explains how fields are assigned.
 
+## Experiments
+
+**https://deepastrobio.github.io/astrobio-paper-scan/experiments.html**
+
+Three citation experiments on papers published online 2021-11-01 to 2026-10-31 in the two astrobiology
+journals: how old the biology they cite is compared with what that biology cites itself (citation
+age), whether the two cite the same works most, and whether the first author's field changes either.
+The page links the Excel file with every table ([`experiments-data/`](experiments-data/)).
+
 ## Development
 
 The whole app is [`index.html`](index.html): open it in a browser to run it locally, no build step.
