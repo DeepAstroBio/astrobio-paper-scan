@@ -190,7 +190,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '15398d14c880' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === '8ae1131ed3a4' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -361,7 +361,7 @@ function renderAnswer() {
 
 // ---- tables
 const TABS = () => [
-  {name: 'Main table', desc: `Number of distinct authors and of distinct referenced publications per year, ${VERSIONS[state.version].name} vs non-${VERSIONS[state.version].name}. Authors with at least ${state.min} journal paper${state.min > 1 ? 's' : ''}.`},
+  {name: 'Main table', desc: `Number of distinct authors and of distinct referenced publications per year, ${VERSIONS[state.version].name} vs non-${VERSIONS[state.version].name}, and the ${VERSIONS[state.version].name} share of each. Authors with at least ${state.min} journal paper${state.min > 1 ? 's' : ''}.`},
   {name: 'Table 1 · papers', desc: 'One row per astrobiology paper: year, all authors, all references.', src: 0},
   {name: 'Table 2 · authors', desc: 'One row per author: number of publications, major field, bio / non-bio. The full publication lists (Table 2b, one row per publication) are too large for this page.', src: 1},
   {name: 'Table 3 · referenced works', desc: 'One row per referenced work: journal, field, bio / non-bio.', src: 2},
@@ -373,15 +373,15 @@ function drawTable(cols, rows, totalRow) {
     el('tbody', null, rows.map(r => tr(r)), totalRow ? tr(totalRow, 'total') : null)));
 }
 // the main table as sketched in the notes: Year | Authors (in, out) | Publications (in, out), numbers only
-const mainHead = () => { const n = VERSIONS[state.version].name; return [['Year', 'Authors', '', 'Publications', ''], ['', n, 'non-' + n, n, 'non-' + n]]; };
-const mainRows = () => main().rows.map(r => [r[COL.year], r[COL.aIn], r[COL.aOut], r[COL.rIn], r[COL.rOut]]);
+const mainHead = () => { const n = VERSIONS[state.version].name; return [['Year', 'Authors', '', '', 'Publications', '', ''], ['', n, 'non-' + n, '% ' + n, n, 'non-' + n, '% ' + n]]; };
+const mainRows = () => main().rows.map(r => [r[COL.year], r[COL.aIn], r[COL.aOut], r[COL.aPct], r[COL.rIn], r[COL.rOut], r[COL.rPct]]);
 function drawMain() {
-  const [h1, h2] = mainHead();
+  const [h1, h2] = mainHead(), grp = i => i === 1 || i === 4 ? ' grp' : '';
   $('tbl').replaceChildren(el('table', {class: 'maintable'},
     el('thead', null,
-      el('tr', null, el('th', {rowspan: 2, text: h1[0]}), el('th', {colspan: 2, class: 'grp', text: h1[1]}), el('th', {colspan: 2, class: 'grp', text: h1[3]})),
-      el('tr', null, h2.slice(1).map((c, i) => el('th', {class: 'num' + (i % 2 ? '' : ' grp'), text: c})))),
-    el('tbody', null, mainRows().map(r => el('tr', null, r.map((v, i) => el('td', {class: i ? 'num' + (i % 2 ? ' grp' : '') : null, text: i ? num(v) : v})))))));
+      el('tr', null, el('th', {rowspan: 2, text: h1[0]}), el('th', {colspan: 3, class: 'grp', text: h1[1]}), el('th', {colspan: 3, class: 'grp', text: h1[4]})),
+      el('tr', null, h2.slice(1).map((c, i) => el('th', {class: 'num' + grp(i + 1), text: c})))),
+    el('tbody', null, mainRows().map(r => el('tr', null, r.map((v, i) => el('td', {class: i ? 'num' + grp(i) : null, text: !i ? v : i % 3 ? num(v) : v == null ? '' : pct(v, 1)})))))));
 }
 async function renderTable() {
   const tabs = TABS(), tab = tabs[state.tab];
@@ -470,7 +470,8 @@ async function downloadMain() {
   try {
     if (!window.XLSX) await new Promise((ok, fail) => document.head.append(el('script', {src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', onload: ok, onerror: fail})));
     const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(aoa), w0 = XLSX.utils.aoa_to_sheet(sketch);
-    w0['!merges'] = [{s: {r: 0, c: 0}, e: {r: 1, c: 0}}, {s: {r: 0, c: 1}, e: {r: 0, c: 2}}, {s: {r: 0, c: 3}, e: {r: 0, c: 4}}];
+    w0['!merges'] = [{s: {r: 0, c: 0}, e: {r: 1, c: 0}}, {s: {r: 0, c: 1}, e: {r: 0, c: 3}}, {s: {r: 0, c: 4}, e: {r: 0, c: 6}}];
+    for (let r = 2; r < sketch.length; r++) for (const c of [3, 6]) { const x = w0[XLSX.utils.encode_cell({r, c})]; if (x && typeof x.v === 'number') x.z = '0.0%'; }
     w0['!cols'] = sketch[0].map((c, i) => ({wch: i ? 22 : 8}));
     XLSX.utils.book_append_sheet(wb, w0, 'Main table');
     for (let r = 1; r < aoa.length; r++) for (const c of [7, 8, 10]) { const x = ws[XLSX.utils.encode_cell({r, c})]; if (x && typeof x.v === 'number') x.z = '0.0%'; }
