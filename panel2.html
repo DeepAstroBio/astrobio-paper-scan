@@ -198,7 +198,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === 'ded1c86340da' || sessionStorage.getItem('panel2-build') === b) return;
+    if (!r.ok || !b || b === '532f686c87d0' || sessionStorage.getItem('panel2-build') === b) return;
     sessionStorage.setItem('panel2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -238,6 +238,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <p class="sub">P = paper, R = reference.</p>
   <ol class="steps">
     <li><b>Authors.</b> Take the author list of Panel 1 (Table 2): each author is bio or non-bio.</li>
+    <li><b>Geoscience.</b> <span class="pill" style="margin-left:2px">Can be switched off</span> Geoscience counts as space science, for authors and references. Applied by default.</li>
     <li><b>Astrobiology authors.</b> <span class="pill" style="margin-left:2px">Can be switched off</span> If an author's major field is astrobiology, take the author's second field. Without a second field the author is left out. Applied by default.</li>
     <li><b>Divide the papers.</b> Inclusive: at least one bio author. Non-inclusive: no bio author.</li>
     <li><b>Difference in years.</b> For each paper P and each of its references R: year of P − year of R.</li>
@@ -253,6 +254,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <div class="filters" style="margin-top:0"><span id="jlabel">Journals</span><div class="seg" role="group" aria-labelledby="jlabel" id="journal"></div></div>
   <div class="filters"><span id="vlabel">Authors</span><div class="seg" role="group" aria-labelledby="vlabel" id="version"></div>
     <span id="slabel" style="margin-left:10px">References</span><div class="seg" role="group" aria-labelledby="slabel" id="scope"></div></div>
+  <div class="filters"><span id="glabel">Geoscience</span><div class="seg" role="group" aria-labelledby="glabel" id="geo"></div></div>
   <div class="filters"><span id="rlabel">Rule for astrobiology authors</span><div class="seg" role="group" aria-labelledby="rlabel" id="second"></div></div>
   <p class="sub" style="margin:6px 0 0">These settings apply to the figure (section 3) and the tables (section 4).</p>
 </section>
@@ -290,7 +292,7 @@ const full = n => PUBLISHER[n] ? `${n} (${PUBLISHER[n]})` : n;
 let DATA, M;
 const JOURNALS = () => ({all: {label: 'Both journals', text: M.journals.map(full).join(' and '), idx: null, file: 'both'},
   ...Object.fromEntries(M.journals.map((n, i) => ['j' + i, {label: full(n), text: full(n), idx: i, file: n.toLowerCase().replace(/[^a-z0-9]+/g, '-')}]))});
-const state = {journal: 'j1', version: 'bio', scope: 'all', second: true, ymode: 'count', tab: 0, shown: 100};
+const state = {journal: 'j1', version: 'bio', scope: 'all', second: true, geo: true, ymode: 'count', tab: 0, shown: 100};
 const GROUPS = [{g: 1, name: 'Inclusive', key: 'k1', color: 's1'}, {g: 0, name: 'Non-inclusive', key: 'k2', color: 's2'}];
 
 const $ = id => document.getElementById(id);
@@ -320,10 +322,10 @@ function bins(p) {
 }
 let viewKey, viewCache;
 function view() {
-  const key = [state.journal, state.version, state.scope, state.second].join(':');
+  const key = [state.journal, state.version, state.scope, state.second, state.geo].join(':');
   if (key === viewKey) return viewCache;
   const v = VERSIONS[state.version], J = JOURNALS()[state.journal], src = state.scope === 'all' ? 6 : v.src, col = state.second ? v.col2 : v.col;
-  const mine = DATA.papers.filter(p => J.idx == null || p[1] === J.idx);
+  const mine = (state.geo ? DATA.papers : DATA.alt).filter(p => J.idx == null || p[1] === J.idx);
   const groups = GROUPS.map(G => {
     const papers = mine.filter(p => p[col] === G.g), total = new Array(MAXA + 3).fill(0), full = new Map();
     // years since publication, counted in the last year of the data (the notes: "age since Dec 2026")
@@ -445,6 +447,7 @@ function render() {
   seg('journal', Object.entries(JOURNALS()).map(([k, j]) => [k, j.label]), 'journal');
   seg('version', Object.entries(VERSIONS).map(([k, x]) => [k, x.label]), 'version');
   seg('scope', [['all', 'All references'], ['field', `${v.field[0].toUpperCase() + v.field.slice(1)} journals only`]], 'scope');
+  seg('geo', [[true, 'Counted as space science'], [false, 'A field of its own']], 'geo');
   seg('second', [[true, 'On: use the second field'], [false, 'Off: keep astrobiology']], 'second');
   seg('ymode', [['count', 'Number of citations'], ['share', 'Percentage of citations (%)']], 'ymode');
   $('figq').textContent = `${state.ymode === 'share' ? 'Percentage' : 'Number'} of citations at each age of the cited work when it was cited: papers with a ${v.name} author (inclusive) against papers without (non-inclusive).${state.ymode === 'share' ? ' Each line adds up to 100% of its group\'s citations.' : ''} ${scopeText()[0].toUpperCase() + scopeText().slice(1)}.`;
@@ -455,7 +458,7 @@ function render() {
 
 // Excel file of the two tables as set; the figure's numbers on a third sheet
 async function download() {
-  const V = view(), J = JOURNALS()[state.journal], name = `panel2_${J.file}_${state.version}_${state.scope === 'all' ? 'all-refs' : 'field-refs'}${state.second ? '' : '_astrobio-kept'}`;
+  const V = view(), J = JOURNALS()[state.journal], name = `panel2_${J.file}_${state.version}_${state.scope === 'all' ? 'all-refs' : 'field-refs'}${state.second ? '' : '_astrobio-kept'}${state.geo ? '' : '_geo-separate'}`;
   const head = ['Year', 'Paper', 'DOI', 'Journal', 'References counted', ...ageCols()];
   const sheet = G => [head, ...G.rows.map(r => [r.p[0], r.p[4], r.p[5], M.journals[r.p[1]], r.n, ...r.b]), ['All papers', '', '', '', G.total.reduce((s, x) => s + x, 0), ...G.total]];
   const dist = [['Age (years): year of the paper − year of the reference', '', ...V.groups.flatMap(G => [`${G.name}: citations`, `${G.name}: share`])],
@@ -470,6 +473,7 @@ async function download() {
   const notes = [[`Panel 2: ${VERSIONS[state.version].label}`], [`Journals: ${J.text}, papers published ${M.year_from} to ${M.year_to}. Data generated ${M.generated}.`],
     [`References: ${scopeText()}.`],
     [`Inclusive = at least one ${who()} author. Non-inclusive = every author has a field and none is ${who()}. Other papers are not classified and not listed.`],
+    [state.geo ? 'Geoscience counts as space science.' : 'Geoscience is a field of its own.'],
     [state.second ? 'Rule for astrobiology authors ON: an author whose major field is astrobiology counts by the second field; without one the author is left out.' : 'Rule for astrobiology authors OFF: an author whose major field is astrobiology counts as astrobiology.'],
     ['Sheets "Inclusive" and "Non-inclusive": columns 0, 1, 2 … = year of the paper minus year of the reference. Column "< 0": references dated after the paper.'],
     ['Age = year of the paper minus year of the reference, in every sheet. Shares and averages use the ages of 0 or more.'],
@@ -502,6 +506,7 @@ addEventListener('scroll', hideTip, {passive: true});
   try { DATA = await (await fetch('panel2-data/papers.json')).json(); }
   catch { $('lead').textContent = 'The data for this page could not be loaded.'; return; }
   M = DATA.meta;
+  DATA.alt.forEach((p, i) => { for (const k of [4, 5, 6]) p[k] = DATA.papers[i][k]; });   // kept once in the file
   { const i = M.journals.indexOf('Astrobiology'); state.journal = i < 0 ? 'all' : 'j' + i; }   // the notes use Astrobiology (Sage)
   $('lead').textContent = `${M.journals.map(full).join(' and ')}. Papers published ${M.year_from} to ${M.year_to}. Generated ${M.generated}.`;
   const refs = DATA.papers.reduce((s, p) => { for (let i = 1; i < p[6].length; i += 2) s += p[6][i]; return s; }, 0);
