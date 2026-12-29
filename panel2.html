@@ -198,7 +198,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '0ad0580c33f5' || sessionStorage.getItem('panel2-build') === b) return;
+    if (!r.ok || !b || b === 'ded1c86340da' || sessionStorage.getItem('panel2-build') === b) return;
     sessionStorage.setItem('panel2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -508,7 +508,7 @@ addEventListener('scroll', hideTip, {passive: true});
   $('rules').textContent = `Bio / non-bio per author: the major field of Panel 1 (the field with most of the author's journal papers). ` +
     `Non-inclusive needs every author to have a field; a paper with no bio author and an author without a field is not classified, like a paper without authors. ` +
     `A reference counts when its year is known (${num(refs)} citations in ${num(DATA.papers.length)} papers). Each citation counts once per citing paper. ` +
-    `"Biology journals only" keeps the references whose field is biology (Panel 1, Table 3): the field of the journal; in a multidisciplinary journal the field shared by the first and the last author. This page uses the data of Panel 1.`;
+    `"Biology journals only" keeps the references whose field is biology (Panel 1, Table 3): the field of the journal; in a multidisciplinary or astrobiology journal the field shared by the first and the last author. This page uses the data of Panel 1.`;
   render();
 })();
 </script>
