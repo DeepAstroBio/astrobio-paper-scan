@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DeepAstroBio · Panel 1 v2</title>
-<meta name="description" content="Panel 1 v2: share of astrobiology papers with at least one biology author, per year.">
+<meta name="description" content="Panel 1 v2: share of astrobiology papers with at least 50% biology authors, per year.">
 <!-- Built by panel2.py (publish_v2) from this template: edit the template, not site/panel1v2.html. -->
 <style>
 :root {
@@ -198,7 +198,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1v2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === 'c75e49fc665f' || sessionStorage.getItem('panel1v2-build') === b) return;
+    if (!r.ok || !b || b === '02516b899354' || sessionStorage.getItem('panel1v2-build') === b) return;
     sessionStorage.setItem('panel1v2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -226,9 +226,9 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <h2>1 · Question</h2>
   <p class="mainq"><b>Question.</b> What share of the astrobiology papers are bio papers, year by year?</p>
   <ul class="qs">
-    <li><b>Bio paper</b> = a paper with at least one bio author.</li>
-    <li><b>Non-bio paper</b> = a paper with no bio author.</li>
-    <li>Repeated for space science: a space science paper has at least one space science author.</li>
+    <li><b>Bio paper</b> = a paper with at least 50% bio authors.</li>
+    <li><b>Non-bio paper</b> = a paper with less than 50% bio authors.</li>
+    <li>Repeated for space science: a space science paper has at least 50% space science authors.</li>
   </ul>
   <p class="sub" style="margin-top:10px">Panel 1 counts authors. This page counts papers, and compares them with the referenced works of Panel 1.</p>
 </section>
@@ -240,7 +240,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <li><b>Authors.</b> Take the author list of Panel 1 (Table 2): each author has a major field.</li>
     <li><b>Geoscience.</b> <span class="pill" style="margin-left:2px">Can be switched off</span> Geoscience counts as space science. Applied by default.</li>
     <li><b>Astrobiology authors.</b> <span class="pill" style="margin-left:2px">Can be switched off</span> If an author's major field is astrobiology, take the author's second field. Without a second field the author is left out. Applied by default.</li>
-    <li><b>Label the papers.</b> Bio paper: at least one bio author. Non-bio paper: no bio author.</li>
+    <li><b>Label the papers.</b> For each paper: % of its authors that are bio. Bio paper: 50% or more. Non-bio paper: less than 50%.</li>
     <li><b>Main table.</b> For each year: number of bio papers, number of papers, % of papers that are bio.</li>
     <li><b>Referenced works.</b> For each year: % of the referenced works that are bio, as in Panel 1 (Table 3 and main table).</li>
     <li><b>Compare.</b> For each year: % of papers that are bio against % of referenced works that are bio.</li>
@@ -252,7 +252,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 <section class="card settings" id="settings" aria-label="Settings for the figure and the table">
   <div class="filters" style="margin-top:0"><span id="jlabel">Journals</span><div class="seg" role="group" aria-labelledby="jlabel" id="journal"></div></div>
   <div class="filters"><span id="vlabel">Compare</span><div class="seg" role="group" aria-labelledby="vlabel" id="version"></div></div>
-  <div class="filters"><span id="ulabel">Papers with an author without a field</span><div class="seg" role="group" aria-labelledby="ulabel" id="unknown"></div></div>
+  <div class="filters"><span id="ulabel">Authors without a field</span><div class="seg" role="group" aria-labelledby="ulabel" id="unknown"></div></div>
   <p class="sub" id="unknownNote" style="margin:2px 0 0"></p>
   <div class="filters"><span id="clabel">Count references</span><div class="seg" role="group" aria-labelledby="clabel" id="rdedup"></div></div>
   <div class="filters"><span id="glabel">Geoscience</span><div class="seg" role="group" aria-labelledby="glabel" id="geo"></div></div>
@@ -278,11 +278,12 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 <div id="tip" role="status"></div>
 
 <script>
-// Records come from Panel 2's file: [year, journal, bio, space science, title, DOI, …, bio with the rule, space science with the rule]
-// label: 1 = an author in the field, 0 = every author has a field and none is in it, -1 = no author in the field and an author without a field
+// papers: [year, journal, title, DOI]. counts (same order), per paper: [bio authors, space science authors, authors with a field,
+// authors without a field], then the same four with the rule for astrobiology authors
+const HALF = 0.5;   // a paper is a bio paper when at least this share of its authors is bio
 const VERSIONS = {
-  bio: {label: 'Bio vs non-bio', name: 'bio', Name: 'Bio', col: 2, col2: 9},
-  astro: {label: 'Space science vs non-space science', name: 'space science', Name: 'Space science', col: 3, col2: 10},
+  bio: {label: 'Bio vs non-bio', name: 'bio', Name: 'Bio', col: 0},
+  astro: {label: 'Space science vs non-space science', name: 'space science', Name: 'Space science', col: 1},
 };
 const PUBLISHER = {'International Journal of Astrobiology': 'Cambridge', 'Astrobiology': 'Sage'};
 const full = n => PUBLISHER[n] ? `${n} (${PUBLISHER[n]})` : n;
@@ -309,9 +310,14 @@ const pct = (x, d = 1) => x == null ? '–' : (100 * x).toFixed(d) + '%';
 
 // ---- the numbers for the current settings
 function view() {
-  const v = VERSIONS[state.version], J = JOURNALS()[state.journal], col = state.second ? v.col2 : v.col;
-  const papers = (state.geo ? DATA.papers : DATA.alt).filter(p => J.idx == null || p[1] === J.idx)
-    .map(p => ({p, label: p[col] === 1 ? 'in' : p[col] === 0 || state.unknown === 'non' ? 'out' : 'left'}));
+  const v = VERSIONS[state.version], J = JOURNALS()[state.journal], off = state.second ? 4 : 0, C = DATA.counts[state.geo ? 'main' : 'alt'];
+  const papers = [];
+  DATA.papers.forEach((p, i) => {
+    if (J.idx != null && p[1] !== J.idx) return;
+    // authors without a field: counted as authors that are not in the field, or left out of the paper's authors
+    const c = C[i], inn = c[off + v.col], unk = c[off + 3], n = c[off + 2] + (state.unknown === 'non' ? unk : 0);
+    papers.push({p, inn, n, unk, label: n ? (inn / n >= HALF ? 'in' : 'out') : state.unknown === 'non' ? 'out' : 'left'});
+  });
   const rows = [];
   for (let y = M.year_from; y <= M.year_to; y++) rows.push({year: y, in: 0, out: 0, left: 0});
   for (const r of papers) rows[r.p[0] - M.year_from][r.label]++;
@@ -322,7 +328,7 @@ function view() {
   total.rIn = 0; total.rAll = 0;
   rows.forEach((r, i) => { r.rIn = R[i][o]; r.rAll = R[i][o + 1]; total.rIn += r.rIn; total.rAll += r.rAll; });
   for (const r of [...rows, total]) { r.n = r.in + r.out; r.share = r.n ? r.in / r.n : null; r.rShare = r.rAll ? r.rIn / r.rAll : null; }
-  return {rows, total, papers, unknown: (state.geo ? DATA.papers : DATA.alt).filter(p => (J.idx == null || p[1] === J.idx) && p[col] === -1).length};
+  return {rows, total, papers, unknown: papers.filter(r => r.unk).length};
 }
 
 // ---- hover
@@ -403,9 +409,9 @@ function render() {
   $('lg2').textContent = `% ${refWord()} ${v.name}`;
   seg('geo', [[true, 'Counted as space science'], [false, 'A field of its own']], 'geo');
   seg('second', [[true, 'On: use the second field'], [false, 'Off: keep astrobiology']], 'second');
-  $('unknownNote').textContent = `${num(V.unknown)} papers have no ${v.name} author and at least one author without a field (or no listed author). ` +
-    (state.unknown === 'non' ? `They count as non-${v.name}.` : 'They are left out of the figure and the table.');
-  $('figq').textContent = `Share of ${v.name} papers (at least one ${v.name} author) vs share of ${v.name} among the referenced works.` +
+  $('unknownNote').textContent = `${num(V.unknown)} papers have at least one author without a field. ` +
+    (state.unknown === 'non' ? `These authors count as non-${v.name} authors.` : `These authors are left out of the paper's authors; ${num(V.total.left)} papers with no author left are left out.`);
+  $('figq').textContent = `Share of ${v.name} papers (at least 50% ${v.name} authors) vs share of ${v.name} among the referenced works.` +
     (state.version === 'astro' && state.geo ? ' Space science includes geoscience.' : '');
   $('figNote').textContent = `Per year. The numbers are the table in section 4. The axis always runs from 0 to 100%. Total: papers ${pct(V.total.share)} (${num(V.total.in)} of ${num(V.total.n)}), ${refWord()} ${pct(V.total.rShare)} (${num(V.total.rIn)} of ${num(V.total.rAll)}).`;
   renderChart(); renderTable();
@@ -418,10 +424,11 @@ async function download() {
   const head = tableHead();
   const main = [head, ...[...V.rows, V.total].map(r => [r.year, r.n, r.in, r.out, r.share, r.rAll, r.rIn, r.rShare, ...(left ? [r.left] : [])])];
   const LABEL = {in: `${v.Name} paper`, out: `Non-${v.name} paper`, left: 'Left out'};
-  const list = [['Year', 'Paper', 'DOI', 'Journal', 'Label'], ...V.papers.map(r => [r.p[0], r.p[4], r.p[5], M.journals[r.p[1]], LABEL[r.label]])];
+  const list = [['Year', 'Paper', 'DOI', 'Journal', 'Authors counted', `${v.Name} authors`, `% ${v.name} authors`, 'Label'],
+    ...V.papers.map(r => [r.p[0], r.p[2], r.p[3], M.journals[r.p[1]], r.n, r.inn, r.n ? r.inn / r.n : null, LABEL[r.label]])];
   const notes = [[`Panel 1 v2: ${v.label}`], [`Journals: ${J.text}, papers published ${M.year_from} to ${M.year_to}. Data generated ${M.generated}.`],
-    [`${v.Name} paper = at least one ${v.name} author. Non-${v.name} paper = no ${v.name} author.`],
-    [left ? `Papers with no ${v.name} author and an author without a field (or no listed author) are left out.` : `Papers with no ${v.name} author and an author without a field (or no listed author) count as non-${v.name}.`],
+    [`${v.Name} paper = at least 50% of the paper's authors are ${v.name}. Non-${v.name} paper = less than 50%.`],
+    [left ? `Authors without a field are left out of the paper's authors. A paper with no author left is left out.` : `Authors without a field count as non-${v.name} authors. A paper with no author counts as non-${v.name}.`],
     [state.geo ? 'Geoscience counts as space science.' : 'Geoscience is a field of its own.'],
     [state.second ? 'Rule for astrobiology authors ON: an author whose major field is astrobiology counts by the second field; without one the author is left out.' : 'Rule for astrobiology authors OFF: an author whose major field is astrobiology counts as astrobiology.'],
     [`% papers ${v.name} = ${v.name} papers / papers.`],
@@ -432,7 +439,8 @@ async function download() {
     for (let r = 1; r < main.length; r++) { for (const k of [4, 7]) { const c = wm[XLSX.utils.encode_cell({r, c: k})]; if (c && typeof c.v === 'number') c.z = '0.0%'; } }
     wm['!cols'] = head.map(() => ({wch: 24}));
     XLSX.utils.book_append_sheet(wb, wm, 'Main');
-    const wl = XLSX.utils.aoa_to_sheet(list); wl['!cols'] = [{wch: 6}, {wch: 70}, {wch: 28}, {wch: 34}, {wch: 24}];
+    const wl = XLSX.utils.aoa_to_sheet(list); wl['!cols'] = [{wch: 6}, {wch: 70}, {wch: 28}, {wch: 34}, {wch: 14}, {wch: 14}, {wch: 14}, {wch: 24}];
+    for (let r = 1; r < list.length; r++) { const c = wl[XLSX.utils.encode_cell({r, c: 6})]; if (c && typeof c.v === 'number') c.z = '0%'; }
     XLSX.utils.book_append_sheet(wb, wl, 'Papers');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(notes), 'README');
     XLSX.writeFile(wb, name + '.xlsx');
@@ -449,16 +457,15 @@ addEventListener('resize', () => { clearTimeout(resizeTimer); if (DATA) resizeTi
 addEventListener('scroll', hideTip, {passive: true});
 
 (async () => {
-  try { DATA = await (await fetch('panel2-data/papers.json', {cache: 'no-cache'})).json(); }
+  try { DATA = await (await fetch('panel1v2-data/data.json', {cache: 'no-cache'})).json(); }
   catch { $('lead').textContent = 'The data for this page could not be loaded.'; return; }
   M = DATA.meta;
-  DATA.alt.forEach((p, i) => { for (const k of [4, 5, 6]) p[k] = DATA.papers[i][k]; });   // kept once in the file
   { const i = M.journals.indexOf('Astrobiology'); state.journal = i < 0 ? 'all' : 'j' + i; }
   $('lead').textContent = `${M.journals.map(full).join(' and ')}. Papers published ${M.year_from} to ${M.year_to}. Generated ${M.generated}.`;
   $('rules').textContent = `Bio / non-bio per author: the major field of Panel 1 (the field with most of the author's journal papers). ` +
-    `An author without a field has no OpenAlex profile or no journal paper with a field. A paper with no bio author and such an author can be counted as non-bio or left out (settings). ` +
+    `An author without a field has no OpenAlex profile or no journal paper with a field; such an author counts as non-bio or is left out (settings). An author whose major field is a tie that includes biology counts as bio. ` +
     `Referenced works: those in a journal with a field; the field of the journal, or in a multidisciplinary or astrobiology journal the field shared by the first and the last author (Panel 1, Table 3). ` +
-    `This page uses the data of Panel 1 and the paper labels of Panel 2 (inclusive = bio paper).`;
+    `This page uses the data of Panel 1.`;
   render();
 })();
 </script>
