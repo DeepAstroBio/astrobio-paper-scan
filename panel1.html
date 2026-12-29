@@ -193,7 +193,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '48f32db9fd58' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === '4f3583d99e2d' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -246,7 +246,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 
 <section class="card settings" id="settings" aria-label="Settings for the figure and the tables">
   <div class="filters" style="margin-top:0"><span id="jlabel">Journals</span><div class="seg" role="group" aria-labelledby="jlabel" id="journal"></div></div>
-  <div class="filters"><span id="vlabel">Fields counted as bio</span><div class="seg chips" role="group" aria-labelledby="vlabel" id="version"></div></div>
+  <div class="filters"><span id="vlabel">Compare</span><div class="seg" role="group" aria-labelledby="vlabel" id="version"></div></div>
   <p class="sub" id="fieldNote" style="margin:4px 0 0"></p>
   <div class="filters"><label for="minp">Authors with at least</label>
     <input type="number" id="minp" min="1" max="500" step="1" value="1" style="font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--axis);border-radius:6px;padding:4px 8px;width:76px">
@@ -331,7 +331,7 @@ function group() {
   const keys = Object.keys(VERSIONS).filter(k => state.fields.includes(k)), labels = keys.map(k => VERSIONS[k].label);
   const name = keys.includes('bio') ? 'bio' : keys.length === 1 ? VERSIONS[keys[0]].name : 'selected';
   return {keys, name, bit: keys.reduce((b, k) => b | VERSIONS[k].bit, 0), file: keys.join('+'),
-    def: `${name[0].toUpperCase() + name.slice(1)} = ${labels.join(' + ')}; non-${name} = the other fields.`};
+    def: labels.join(' + ').toLowerCase() === name ? `Non-${name} = the other five fields.` : `${name[0].toUpperCase() + name.slice(1)} = ${labels.join(' + ')}; non-${name} = the other fields.`};
 }
 // the main table for the chosen fields and minimum number of journal papers per author, built from the per-year data
 let mainKey, mainCache;
@@ -492,10 +492,9 @@ function renderChart() {
 function render() {
   $('journal').replaceChildren(...Object.entries(JOURNALS()).map(([k, j]) => el('button', {type: 'button', text: j.label, 'aria-pressed': String(state.journal === k),
     onclick: () => { state.journal = k; render(); }})));
-  $('version').replaceChildren(...Object.entries(VERSIONS).map(([k, v]) => el('button', {type: 'button', text: v.label, 'aria-pressed': String(state.fields.includes(k)),
-    onclick: () => { const on = state.fields.includes(k); if (on && state.fields.length === 1) return;   // at least one field
-      state.fields = on ? state.fields.filter(x => x !== k) : [...state.fields, k]; render(); }})));
-  $('fieldNote').textContent = `${group().def} Click a field to add it or take it out.`;
+  $('version').replaceChildren(...[['bio', 'Bio vs non-bio'], ['astro', 'Space science vs non-space science']].map(([k, label]) => el('button', {type: 'button', text: label,
+    'aria-pressed': String(state.fields[0] === k), onclick: () => { state.fields = [k]; render(); }})));
+  $('fieldNote').textContent = group().def;
   $('second').replaceChildren(...[[true, 'On: use the second field'], [false, 'Off: keep astrobiology']].map(([k, label]) => el('button', {type: 'button', text: label, 'aria-pressed': String(state.second === k),
     onclick: () => { state.second = k; render(); }})));
   for (const [id, key, off] of [['adedup', 'adedup', 'Not deduplicated: once per paper'], ['rdedup', 'rdedup', 'Not deduplicated: once per citation']])
