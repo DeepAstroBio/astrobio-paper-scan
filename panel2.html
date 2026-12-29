@@ -198,7 +198,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === 'b84d97d6a49c' || sessionStorage.getItem('panel2-build') === b) return;
+    if (!r.ok || !b || b === '4907b182ed89' || sessionStorage.getItem('panel2-build') === b) return;
     sessionStorage.setItem('panel2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -503,7 +503,7 @@ addEventListener('resize', () => { clearTimeout(resizeTimer); if (DATA) resizeTi
 addEventListener('scroll', hideTip, {passive: true});
 
 (async () => {
-  try { DATA = await (await fetch('panel2-data/papers.json')).json(); }
+  try { DATA = await (await fetch('panel2-data/papers.json', {cache: 'no-cache'})).json(); }
   catch { $('lead').textContent = 'The data for this page could not be loaded.'; return; }
   M = DATA.meta;
   DATA.alt.forEach((p, i) => { for (const k of [4, 5, 6]) p[k] = DATA.papers[i][k]; });   // kept once in the file

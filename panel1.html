@@ -193,7 +193,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '9f25a9680d15' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === '74d32483f31e' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -444,7 +444,7 @@ async function renderTable() {
   $('tbar').style.display = ''; $('tbl').classList.add('big');
   if (!loaded[tab.src]) {
     $('tbl').replaceChildren(el('p', {style: 'padding:14px', text: 'Loading…'}));
-    try { loaded[tab.src] = await (await fetch(DATA.tables[tab.src].src)).json(); }
+    try { loaded[tab.src] = await (await fetch(DATA.tables[tab.src].src, {cache: 'no-cache'})).json(); }
     catch { $('tbl').replaceChildren(el('p', {style: 'padding:14px', text: 'Could not load this table. It is also in the Excel file.'})); return; }
     if (TABS()[state.tab].src !== tab.src) return;
   }
