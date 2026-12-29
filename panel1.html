@@ -190,7 +190,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '347b8441c58f' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === 'fd0f9e87a5b0' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -202,7 +202,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
 <div class="masthead"><nav>
   <a class="site" href="index.html">DeepAstroBio</a>
-  <div class="tools"><a href="index.html">Paper Scan</a><a href="sheets.html">Field Sheets</a><a class="on" href="panel1.html" aria-current="page">Panel 1</a></div>
+  <div class="tools"><a href="index.html">Paper Scan</a><a href="sheets.html">Field Sheets</a><a class="on" href="panel1.html" aria-current="page">Panel 1</a><a href="panel2.html">Panel 2</a></div>
 </nav></div>
 
 <div class="wrap">

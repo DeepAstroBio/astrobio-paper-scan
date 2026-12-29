@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepAstroBio · Panel 2</title>
+<meta name="description" content="Panel 2: age of the references of astrobiology papers with and without a biology author.">
+<!-- Built by panel2.py (publish_site) from this template: edit the template, not site/panel2.html. -->
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --raised: #ffffff;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --head: #e7e5f6; --link: #1c5cab; --wash: rgba(42,120,214,0.07);
+  --s1: #257de0; --s2: #f47230;  /* series: astrobiology papers, biology works */
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #222221;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+    --head: #2a2840; --link: #86b6ef; --wash: rgba(57,135,229,0.12);
+    --s1: #338ced; --s2: #e76624;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --raised: #222221;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --head: #2a2840; --link: #86b6ef; --wash: rgba(57,135,229,0.12);
+  --s1: #338ced; --s2: #e76624;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--link); }
+
+.masthead { background: var(--raised); border-bottom: 1.5px dashed var(--ink); }
+.masthead nav { display: flex; align-items: center; gap: 24px; padding: 12px 20px; overflow-x: auto; }
+.masthead .site { font: 700 15px "Roboto Slab", Georgia, serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.masthead .site::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #d62839; margin-right: 10px; vertical-align: 1px; }
+.tools { display: flex; gap: 2px; background: var(--page); border: 1px solid var(--axis); border-radius: 999px; padding: 3px; }
+.tools a { padding: 3px 12px; border-radius: 999px; color: var(--ink-2); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.tools a:hover { color: var(--ink); }
+.tools a.on { background: var(--ink); color: var(--raised); font-weight: 600; }
+@media (max-width: 640px) { .masthead nav { padding: 10px 16px; gap: 14px; } }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 56px; }
+header.top { padding: 22px 0 6px; }
+.titlerow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+header.top h1 { font-size: 22px; font-weight: 650; margin: 0; }
+header.top p { margin: 6px 0 0; color: var(--ink-2); max-width: 760px; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 999px; padding: 1px 9px; margin-left: 10px; vertical-align: 3px; }
+.dl { display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; text-decoration: none; color: #ffffff; background: #d62839; border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+.dl:hover { background: #b51f2f; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 4px; font-size: 13px; }
+.jump a { text-decoration: none; }
+.jump a:hover { text-decoration: underline; }
+
+section.card { background: var(--raised); border: 1px solid var(--ring); border-radius: 10px; padding: 20px 22px 22px; margin-top: 18px; }
+section.card.settings { position: sticky; top: 0; z-index: 5; padding: 12px 22px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+section.card { scroll-margin-top: 120px; }
+@media (max-width: 760px) { section.card.settings { position: static; } section.card { scroll-margin-top: 12px; } }
+section.card h2 { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
+section.card h3 { font-size: 14px; font-weight: 600; margin: 24px 0 2px; }
+.q { color: var(--ink-2); margin: 0 0 4px; max-width: 780px; }
+.sub { color: var(--muted); font-size: 12.5px; margin: 0 0 8px; max-width: 780px; }
+.finding { margin: 12px 0 0; padding: 10px 14px; background: var(--surface); border-left: 3px solid var(--axis); border-radius: 0 6px 6px 0; max-width: 820px; }
+.finding b { font-weight: 600; }
+
+/* the three sets */
+.chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 14px 0 6px; }
+.chain .set { flex: 1 1 220px; border: 1px solid var(--axis); border-radius: 8px; padding: 10px 14px; background: var(--surface); }
+.chain .set .name { font-weight: 600; }
+.chain .set .n { font-size: 22px; font-weight: 600; margin: 2px 0; }
+.chain .set .what { color: var(--ink-2); font-size: 12.5px; }
+.chain .arrow { align-self: center; color: var(--muted); font-size: 12px; text-align: center; flex: 0 0 auto; }
+.chain .arrow b { display: block; font-size: 18px; font-weight: 400; line-height: 1; }
+@media (max-width: 760px) { .chain .arrow { flex-basis: 100%; } .chain .arrow b { transform: rotate(90deg); } }
+ol.summary { margin: 10px 0 0; padding-left: 20px; max-width: 820px; }
+ol.summary li { margin: 6px 0; }
+
+/* controls */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 4px; font-size: 13px; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; color: var(--ink-2); background: var(--raised); border: 0; border-right: 1px solid var(--axis); padding: 4px 12px; cursor: pointer; }
+.seg button:last-child { border-right: 0; }
+.seg button:hover { background: var(--wash); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--raised); font-weight: 600; }
+
+/* stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px; margin: 12px 0 4px; }
+.tile { border: 1px solid var(--ring); border-radius: 8px; padding: 10px 14px; background: var(--surface); }
+.tile .label { color: var(--ink-2); font-size: 12.5px; display: flex; align-items: baseline; gap: 7px; }
+.tile .value { font-size: 26px; font-weight: 600; line-height: 1.25; }
+.tile .value small { font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.tile .note { color: var(--muted); font-size: 12px; }
+.key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.key.line { width: 14px; height: 2px; border-radius: 1px; vertical-align: middle; }
+.k1 { background: var(--s1); } .k2 { background: var(--s2); }
+
+/* charts */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-2); margin: 6px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.chart { position: relative; margin-top: 4px; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+.chart text.val { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart text.rowlabel { fill: var(--ink); font-size: 12.5px; }
+.chart text.grouplabel { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .axisline { stroke: var(--axis); stroke-width: 1; }
+.chart .ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .hair { stroke: var(--axis); stroke-width: 1; }
+.chart .hit { fill: transparent; }
+.chart .hit:hover, .chart .hit:focus { fill: var(--wash); outline: none; }
+.caption { color: var(--muted); font-size: 12px; margin: 4px 0 0; max-width: 820px; }
+#tip { position: fixed; z-index: 20; pointer-events: none; display: none; background: var(--raised); color: var(--ink); border: 1px solid var(--axis);
+  border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.12); padding: 8px 11px; font-size: 12.5px; max-width: 300px; }
+#tip .th { color: var(--ink-2); margin-bottom: 4px; }
+#tip .tr { display: flex; align-items: center; gap: 8px; }
+#tip .tr b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#tip .tr span.nm { color: var(--ink-2); }
+
+/* tables */
+details { margin-top: 12px; }
+details summary { cursor: pointer; color: var(--link); font-size: 13px; }
+.tablewrap { overflow-x: auto; margin-top: 8px; border: 1px solid var(--ring); border-radius: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+table.maintable { width: auto; min-width: min(100%, 560px); }
+table.maintable th, table.maintable td { padding: 6px 18px; }
+table.maintable thead th { text-align: center; }
+table.maintable thead th.num { text-align: right; }
+table.maintable .grp { border-left: 1px solid var(--axis); }
+th, td { padding: 5px 9px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+thead th { background: var(--head); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* top lists */
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 18px 26px; margin-top: 10px; }
+.toplist h4 { font-size: 13.5px; font-weight: 600; margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.toplist .lsub { color: var(--muted); font-size: 12px; margin: 1px 0 6px; }
+.toplist ol { list-style: none; margin: 0; padding: 0; }
+.toplist li { display: grid; grid-template-columns: 22px minmax(0, 1fr) 92px; gap: 0 10px; padding: 7px 0; border-top: 1px solid var(--grid); }
+.toplist .rank { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.toplist .ttl a { color: var(--ink); text-decoration: none; }
+.toplist .ttl a:hover { color: var(--link); text-decoration: underline; }
+.toplist .meta { color: var(--muted); font-size: 12px; }
+.toplist .both { display: inline-block; font-size: 11px; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 999px; padding: 0 7px; margin-left: 6px; white-space: nowrap; }
+.toplist .score { text-align: right; font-variant-numeric: tabular-nums; }
+.toplist .score .bar { height: 6px; border-radius: 3px; margin: 4px 0 0 auto; min-width: 2px; }
+.toplist .score .cnt { color: var(--muted); font-size: 12px; }
+
+.notes dl { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px 18px; margin: 10px 0 0; max-width: 900px; }
+@media (max-width: 640px) { .notes dl { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .notes dd { margin-bottom: 10px; } }
+.notes dt { font-weight: 600; }
+.notes dd { margin: 0; color: var(--ink-2); }
+.notes ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); max-width: 820px; }
+
+/* panel 1 */
+ol.steps, ul.qs { margin: 8px 0 0; padding-left: 22px; max-width: 820px; }
+ol.steps li, ul.qs li { margin: 4px 0; }
+.mainq { margin: 12px 0 0; padding: 10px 14px; background: var(--surface); border-left: 3px solid #d62839; border-radius: 0 6px 6px 0; max-width: 820px; }
+.defs { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 18px; margin: 10px 0 0; max-width: 900px; }
+.defs dt { font-weight: 600; } .defs dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 640px) { .defs { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .defs dd { margin-bottom: 8px; } }
+.tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--axis); margin-top: 14px; }
+.tabs button { font: inherit; color: var(--ink-2); background: none; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+.tabs button:hover { color: var(--ink); background: var(--wash); }
+.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; background: var(--raised); border-color: var(--axis); margin-bottom: -1px; }
+.tabs button .n { color: var(--muted); font-weight: 400; margin-left: 5px; }
+.tbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.tbar input { font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 9px; min-width: 240px; }
+.big { max-height: 560px; overflow: auto; }
+thead th { white-space: normal !important; }
+.big thead th { position: sticky; top: 0; z-index: 1; white-space: normal; min-width: 80px; max-width: 240px; }
+.big td { max-width: 380px; }
+.big td .c { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.more { margin: 10px 0 0; font: inherit; color: var(--link); background: none; border: 1px solid var(--axis); border-radius: 6px; padding: 5px 14px; cursor: pointer; }
+tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
+/* panel 2: the wide table of ages */
+.ages thead th { min-width: 0; padding: 5px 6px; white-space: nowrap; }
+#stats td:first-child { white-space: nowrap; }
+.ages td { padding: 4px 6px; }
+.ages th:nth-child(2), .ages td:nth-child(2) { min-width: 260px; max-width: 320px; white-space: normal; }
+.ages td .c { -webkit-line-clamp: 2; }
+.ages tr.total td { position: sticky; top: 29px; background: var(--raised); border-top: 0; border-bottom: 1px solid var(--axis); }
+</style>
+
+<script>
+// Browsers keep this page for 10 minutes. If a newer one has been published, load it now.
+(async () => {
+  try {
+    const r = await fetch('panel2-data/build.json', {cache: 'no-store'});
+    const b = (await r.json()).build;
+    if (!r.ok || !b || b === 'cba4311820a4' || sessionStorage.getItem('panel2-build') === b) return;
+    sessionStorage.setItem('panel2-build', b);   // at most one reload per published build
+    await fetch(location.pathname, {cache: 'reload'});
+    location.reload();
+  } catch {}
+})();
+</script>
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+<div class="masthead"><nav>
+  <a class="site" href="index.html">DeepAstroBio</a>
+  <div class="tools"><a href="index.html">Paper Scan</a><a href="sheets.html">Field Sheets</a><a href="panel1.html">Panel 1</a><a class="on" href="panel2.html" aria-current="page">Panel 2</a></div>
+</nav></div>
+
+<div class="wrap">
+<header class="top">
+  <div class="titlerow"><h1>Panel 2<span class="pill">Latest result</span></h1></div>
+  <p id="lead"></p>
+  <nav class="jump" aria-label="On this page">
+    <a href="#question">1 · Question</a><a href="#steps">2 · Steps</a><a href="#figure">3 · Figure</a><a href="#tables">4 · Tables</a>
+  </nav>
+</header>
+
+<section class="card" id="question">
+  <h2>1 · Question</h2>
+  <p class="mainq"><b>Hypothesis.</b> Astrobiology papers with bio authors cite more recent ("younger") biology papers than papers without bio authors, which only cite seminal papers.</p>
+  <ul class="qs">
+    <li><b>Inclusive</b> = a paper with at least one bio author.</li>
+    <li><b>Non-inclusive</b> = a paper with no bio author.</li>
+    <li><b>Age</b> of a reference = year of the paper − year of the reference.</li>
+  </ul>
+  <p class="sub" style="margin-top:10px">Preliminary idea; this experiment is supporting data. Repeated for astronomy + planetary science: four tables (inclusive, non-inclusive) × (bio, astro).</p>
+</section>
+
+<section class="card" id="steps">
+  <h2>2 · Steps</h2>
+  <p class="sub">P = paper, R = reference.</p>
+  <ol class="steps">
+    <li><b>Authors.</b> Take the author list of Panel 1 (Table 2): each author is bio or non-bio.</li>
+    <li><b>Divide the papers.</b> Inclusive: at least one bio author. Non-inclusive: no bio author.</li>
+    <li><b>Difference in years.</b> For each paper P and each of its references R: year of P − year of R.</li>
+    <li><b>Table.</b> One row per paper. X<sub>n</sub> = number of the paper's references with a difference of n years. One table for inclusive, one for non-inclusive.</li>
+    <li><b>Figure.</b> Number of citations at each age, inclusive against non-inclusive.</li>
+    <li><b>Repeat.</b> The same with astronomy + planetary authors in place of bio authors.</li>
+  </ol>
+  <p class="caption" id="rules"></p>
+</section>
+
+<section class="card settings" id="settings" aria-label="Settings for the figure and the tables">
+  <div class="filters" style="margin-top:0"><span id="jlabel">Journals</span><div class="seg" role="group" aria-labelledby="jlabel" id="journal"></div></div>
+  <div class="filters"><span id="vlabel">Authors</span><div class="seg" role="group" aria-labelledby="vlabel" id="version"></div>
+    <span id="slabel" style="margin-left:10px">References</span><div class="seg" role="group" aria-labelledby="slabel" id="scope"></div></div>
+  <p class="sub" style="margin:6px 0 0">These settings apply to the figure (section 3) and the tables (section 4).</p>
+</section>
+
+<section class="card" id="figure">
+  <h2>3 · Figure</h2>
+  <p class="q" id="figq"></p>
+  <div class="filters"><span id="ylabel">Vertical axis</span><div class="seg" role="group" aria-labelledby="ylabel" id="ymode"></div></div>
+  <div class="legend"><span><i class="key line k1"></i><span id="lg1"></span></span><span><i class="key line k2"></i><span id="lg2"></span></span></div>
+  <div class="chart" id="chart"></div>
+  <div class="tablewrap" style="max-width:820px"><table id="stats"></table></div>
+  <p class="caption" id="figNote"></p>
+</section>
+
+<section class="card" id="tables">
+  <h2>4 · Tables</h2>
+  <div class="filters"><button class="more" id="dl" type="button" style="margin:0 0 0 auto">Download these tables (.xlsx)</button></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="sub" id="tdesc" style="margin-top:10px"></p>
+  <div class="tablewrap big ages" id="tbl"></div>
+  <p class="sub" id="count" style="margin-top:8px"></p>
+  <button class="more" id="more" type="button">Show more rows</button>
+</section>
+</div>
+<div id="tip" role="status"></div>
+
+<script>
+const MAXA = 50;   // ages above this are one column in the tables and are left off the figure's axis
+const VERSIONS = {
+  bio: {label: 'Bio authors', name: 'bio', field: 'biology', col: 2, src: 7},
+  astro: {label: 'Astronomy + planetary authors', name: 'astro/planetary', field: 'astronomy + planetary science', col: 3, src: 8},
+};
+const PUBLISHER = {'International Journal of Astrobiology': 'Cambridge', 'Astrobiology': 'Sage'};
+const full = n => PUBLISHER[n] ? `${n} (${PUBLISHER[n]})` : n;
+let DATA, M;
+const JOURNALS = () => ({all: {label: 'Both journals', text: M.journals.map(full).join(' and '), idx: null, file: 'both'},
+  ...Object.fromEntries(M.journals.map((n, i) => ['j' + i, {label: full(n), text: full(n), idx: i, file: n.toLowerCase().replace(/[^a-z0-9]+/g, '-')}]))});
+const state = {journal: 'all', version: 'bio', scope: 'all', ymode: 'count', tab: 0, shown: 100};
+const GROUPS = [{g: 1, name: 'Inclusive', key: 'k1', color: 's1'}, {g: 0, name: 'Non-inclusive', key: 'k2', color: 's2'}];
+
+const $ = id => document.getElementById(id);
+const SVG = new Set(['svg', 'g', 'line', 'path', 'rect', 'circle', 'text']);
+function el(tag, attrs, ...kids) {  // every string goes in as text, never as HTML
+  const n = SVG.has(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c);
+  return n;
+}
+const num = n => n.toLocaleString('en-US');
+const pct = (x, d = 0) => x == null ? '–' : (100 * x).toFixed(d) + '%';
+const who = () => VERSIONS[state.version].name;
+const scopeText = () => state.scope === 'all' ? 'all references' : `references in ${VERSIONS[state.version].field} journals only`;
+
+// ---- the numbers for the current settings
+// a paper's ages as columns: [before publication, 0 … MAXA, above MAXA]
+function bins(p) {
+  const v = VERSIONS[state.version], a = p[state.scope === 'all' ? 6 : v.src], out = new Array(MAXA + 3).fill(0);
+  for (let i = 0; i < a.length; i += 2) out[a[i] < 0 ? 0 : a[i] > MAXA ? MAXA + 2 : a[i] + 1] += a[i + 1];
+  return out;
+}
+let viewKey, viewCache;
+function view() {
+  const key = [state.journal, state.version, state.scope].join(':');
+  if (key === viewKey) return viewCache;
+  const v = VERSIONS[state.version], J = JOURNALS()[state.journal], src = state.scope === 'all' ? 6 : v.src;
+  const mine = DATA.papers.filter(p => J.idx == null || p[1] === J.idx);
+  const groups = GROUPS.map(G => {
+    const papers = mine.filter(p => p[v.col] === G.g), total = new Array(MAXA + 3).fill(0), full = new Map();
+    const rows = papers.map(p => { const b = bins(p); b.forEach((x, i) => { total[i] += x; });
+      for (let i = 0; i < p[src].length; i += 2) if (p[src][i] >= 0) full.set(p[src][i], (full.get(p[src][i]) || 0) + p[src][i + 1]);
+      return {p, b, n: b.reduce((s, x) => s + x, 0)}; });
+    // mean and median over every age from 0 up, not capped at MAXA
+    const ages = [...full.entries()].sort((a, b) => a[0] - b[0]), n = ages.reduce((s, x) => s + x[1], 0);
+    let sum = 0, run = 0, median = null;
+    for (const [a, c] of ages) sum += a * c;
+    const at = k => { let r = 0; for (const [a, c] of ages) { r += c; if (r > k) return a; } };
+    if (n) median = n % 2 ? at((n - 1) / 2) : (at(n / 2 - 1) + at(n / 2)) / 2;
+    const upTo = k => ages.reduce((s, [a, c]) => s + (a <= k ? c : 0), 0);
+    return {...G, rows, total, n, mean: n ? sum / n : null, median, withRefs: rows.filter(r => r.n).length,
+      y5: n ? upTo(5) / n : null, y10: n ? upTo(10) / n : null};
+  });
+  viewKey = key;
+  return (viewCache = {groups, unclassified: mine.filter(p => p[v.col] === -1).length, papers: mine.length});
+}
+
+// ---- hover
+const tip = $('tip');
+function showTip(evt, head, rows) {
+  tip.replaceChildren(el('div', {class: 'th', text: head}),
+    ...rows.map(r => el('div', {class: 'tr'}, el('i', {class: 'key line ' + r.key}), el('b', {text: r.value}), el('span', {class: 'nm', text: r.name}))));
+  tip.style.display = 'block';
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = evt.clientY - h - pad;
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = Math.max(8, y) + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+
+// ---- figure
+function renderChart() {
+  const host = $('chart'), V = view(), share = state.ymode === 'share';
+  const series = V.groups.map(G => ({...G, vals: G.total.slice(1, MAXA + 2).map(c => share ? (G.n ? c / G.n : 0) : c)}));
+  const W = host.clientWidth, Ht = 340, m = {l: 56, r: 16, t: 12, b: 42}, n = MAXA + 1;
+  const top = Math.max(1e-9, ...series.flatMap(s => s.vals));
+  const step = (() => { const raw = top / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw); })();
+  const ymax = Math.ceil(top / step - 1e-9) * step;
+  const x = i => m.l + i * (W - m.l - m.r) / (n - 1), y = val => m.t + (1 - val / ymax) * (Ht - m.t - m.b);
+  const fmt = val => share ? pct(val, step < 0.01 ? 1 : 0) : num(Math.round(val));
+  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': `Line chart: ${share ? 'share' : 'number'} of citations at each age of the cited work, 0 to ${MAXA} years, inclusive and non-inclusive papers. The numbers are in the tables.`});
+  for (let t = 0; t <= ymax + step / 2; t += step)
+    svg.append(el('line', {class: t ? 'gridline' : 'axisline', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t)}), el('text', {x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', text: fmt(t)}));
+  const every = W < 560 ? 10 : 5;
+  for (let i = 0; i < n; i += every) svg.append(el('text', {x: x(i), y: Ht - m.b + 17, 'text-anchor': 'middle', text: i}));
+  svg.append(el('text', {x: (m.l + W - m.r) / 2, y: Ht - 4, 'text-anchor': 'middle', text: 'Age of the cited work (years): year of the paper − year of the reference'}));
+  const hair = el('line', {class: 'hair', y1: m.t, y2: Ht - m.b, visibility: 'hidden'});
+  svg.append(hair);
+  const dots = series.map(s => {
+    svg.append(el('path', {d: s.vals.map((val, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(val).toFixed(1)).join(''), fill: 'none',
+      style: `stroke:var(--${s.color});stroke-width:2;stroke-linejoin:round;stroke-linecap:round`}));
+    return el('circle', {r: 4.5, style: `fill:var(--${s.color});stroke:var(--raised);stroke-width:2`, visibility: 'hidden'});
+  });
+  svg.append(...dots);
+  const hit = el('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, style: 'fill:transparent'});
+  hit.addEventListener('pointermove', e => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - host.getBoundingClientRect().left - m.l) / ((W - m.l - m.r) / (n - 1)))));
+    hair.setAttribute('x1', x(i)); hair.setAttribute('x2', x(i)); hair.setAttribute('visibility', 'visible');
+    dots.forEach((d, k) => { d.setAttribute('visibility', 'visible'); d.setAttribute('cx', x(i)); d.setAttribute('cy', y(series[k].vals[i])); });
+    showTip(e, `Age ${i} year${i === 1 ? '' : 's'}`, series.map(s => { const c = s.total[i + 1];
+      return {key: s.key, value: share ? pct(s.n ? c / s.n : 0, 1) : num(c), name: `${s.name} (${share ? num(c) + ' of ' + num(s.n) + ' citations' : pct(s.n ? c / s.n : 0, 1) + ' of its citations'})`}; }));
+  });
+  hit.addEventListener('pointerleave', () => { hideTip(); hair.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
+  svg.append(hit);
+  host.replaceChildren(svg);
+}
+
+function renderStats() {
+  const V = view(), cols = ['', 'Papers', 'Papers with a counted reference', 'Citations', 'Average age (years)', 'Median age (years)', 'Aged 5 years or less', 'Aged 10 years or less'];
+  $('stats').replaceChildren(el('thead', null, el('tr', null, cols.map((c, i) => el('th', {class: i ? 'num' : null, text: c, style: 'white-space:normal'})))),
+    el('tbody', null, V.groups.map(G => el('tr', null, el('td', null, el('i', {class: 'key line ' + G.key, style: 'margin-right:8px'}), G.name),
+      [num(G.rows.length), num(G.withRefs), num(G.n), G.mean == null ? '' : G.mean.toFixed(1), G.median == null ? '' : String(G.median), pct(G.y5, 1), pct(G.y10, 1)].map(t => el('td', {class: 'num', text: t}))))));
+  const over = V.groups.map(G => `${num(G.total[MAXA + 2])} ${G.name.toLowerCase()}`).join(', '), neg = V.groups.reduce((s, G) => s + G.total[0], 0);
+  $('figNote').textContent = `The axis stops at ${MAXA} years; older citations (${over}) are in the averages and in the tables. ` +
+    `${num(neg)} citation${neg === 1 ? '' : 's'} of works dated after the paper are left out of the figure and the averages. ` +
+    `${num(V.unclassified)} of ${num(V.papers)} papers are not classified (see the note under the steps).`;
+}
+
+// ---- tables
+const ageCols = () => ['< 0', ...Array.from({length: MAXA + 1}, (_, i) => String(i)), '> ' + MAXA];
+function renderTable() {
+  const V = view(), G = V.groups[state.tab];
+  $('tabs').replaceChildren(...V.groups.map((g, i) => el('button', {type: 'button', role: 'tab', 'aria-selected': String(i === state.tab),
+    onclick: () => { state.tab = i; state.shown = 100; renderTable(); }}, `${g.name} · ${who()}`, el('span', {class: 'n', text: num(g.rows.length)}))));
+  $('tdesc').textContent = `${G.name} papers (${G.g ? 'at least one' : 'no'} ${who()} author), ${JOURNALS()[state.journal].text}. One row per paper. ` +
+    `Columns 0 to ${MAXA}: number of the paper's references with that difference in years; ${scopeText()}.`;
+  const head = ['Year', 'Paper', 'References counted', ...ageCols()];
+  const tr = (cells, cls) => el('tr', {class: cls}, cells.map((v, i) => el('td', {class: i === 1 ? null : 'num'}, i === 1 ? el('div', {class: 'c', text: v}) : (v === 0 && i > 2 ? '' : typeof v === 'number' && i ? num(v) : v))));
+  $('tbl').replaceChildren(el('table', null,
+    el('thead', null, el('tr', null, head.map((c, i) => el('th', {class: i === 1 ? null : 'num', text: c})))),
+    el('tbody', null, tr(['', `All ${num(G.rows.length)} papers`, G.total.reduce((s, x) => s + x, 0), ...G.total], 'total'),
+      G.rows.slice(0, state.shown).map(r => tr([r.p[0], r.p[4] || r.p[5] || '(no title)', r.n, ...r.b])))));
+  $('count').textContent = `${num(Math.min(state.shown, G.rows.length))} of ${num(G.rows.length)} papers shown. Empty cell = 0.`;
+  $('more').style.display = G.rows.length > state.shown ? '' : 'none';
+}
+
+function seg(id, options, key) {
+  $(id).replaceChildren(...options.map(([k, label]) => el('button', {type: 'button', text: label, 'aria-pressed': String(state[key] === k),
+    onclick: () => { state[key] = k; state.shown = 100; render(); }})));
+}
+function render() {
+  const v = VERSIONS[state.version];
+  seg('journal', Object.entries(JOURNALS()).map(([k, j]) => [k, j.label]), 'journal');
+  seg('version', Object.entries(VERSIONS).map(([k, x]) => [k, x.label]), 'version');
+  seg('scope', [['all', 'All references'], ['field', `${v.field[0].toUpperCase() + v.field.slice(1)} journals only`]], 'scope');
+  seg('ymode', [['count', 'Number of citations'], ['share', 'Share of the group\'s citations']], 'ymode');
+  $('figq').textContent = `${state.ymode === 'share' ? 'Share' : 'Number'} of citations at each age: papers with a ${v.name} author (inclusive) against papers without (non-inclusive). ${scopeText()[0].toUpperCase() + scopeText().slice(1)}.`;
+  $('lg1').textContent = `Inclusive (at least one ${v.name} author)`;
+  $('lg2').textContent = `Non-inclusive (no ${v.name} author)`;
+  renderChart(); renderStats(); renderTable();
+}
+
+// Excel file of the two tables as set; the figure's numbers on a third sheet
+async function download() {
+  const V = view(), J = JOURNALS()[state.journal], name = `panel2_${J.file}_${state.version}_${state.scope === 'all' ? 'all-refs' : 'field-refs'}`;
+  const head = ['Year', 'Paper', 'DOI', 'Journal', 'References counted', ...ageCols()];
+  const sheet = G => [head, ...G.rows.map(r => [r.p[0], r.p[4], r.p[5], M.journals[r.p[1]], r.n, ...r.b]), ['All papers', '', '', '', G.total.reduce((s, x) => s + x, 0), ...G.total]];
+  const dist = [['Age (years)', ...V.groups.flatMap(G => [`${G.name}: citations`, `${G.name}: share`])],
+    ...ageCols().map((c, i) => [c, ...V.groups.flatMap(G => [G.total[i], G.n && i ? G.total[i] / G.n : null])]),
+    [], ['', ...V.groups.flatMap(G => [G.name, ''])],
+    ['Papers', ...V.groups.flatMap(G => [G.rows.length, ''])], ['Citations (age 0 or more)', ...V.groups.flatMap(G => [G.n, ''])],
+    ['Average age (years)', ...V.groups.flatMap(G => [G.mean, ''])], ['Median age (years)', ...V.groups.flatMap(G => [G.median, ''])]];
+  const notes = [[`Panel 2: ${VERSIONS[state.version].label}`], [`Journals: ${J.text}, papers published ${M.year_from} to ${M.year_to}. Data generated ${M.generated}.`],
+    [`References: ${scopeText()}.`],
+    [`Inclusive = at least one ${who()} author. Non-inclusive = every author has a field and none is ${who()}. Other papers are not classified and not listed.`],
+    ['Age = year of the paper minus year of the reference. Column "< 0": references dated after the paper (left out of shares and averages).'],
+    ['Shares and averages use every citation of age 0 or more.']];
+  try {
+    if (!window.XLSX) await new Promise((ok, fail) => document.head.append(el('script', {src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', onload: ok, onerror: fail})));
+    const wb = XLSX.utils.book_new();
+    V.groups.forEach(G => { const ws = XLSX.utils.aoa_to_sheet(sheet(G)); ws['!cols'] = head.map((c, i) => ({wch: i === 1 ? 60 : i === 2 ? 28 : i === 3 ? 22 : i === 4 ? 12 : 5})); XLSX.utils.book_append_sheet(wb, ws, G.name); });
+    const wd = XLSX.utils.aoa_to_sheet(dist);
+    for (let r = 1; r <= ageCols().length; r++) for (const c of [2, 4]) { const x = wd[XLSX.utils.encode_cell({r, c})]; if (x && typeof x.v === 'number') x.z = '0.0%'; }
+    wd['!cols'] = dist[0].map(() => ({wch: 26}));
+    XLSX.utils.book_append_sheet(wb, wd, 'By age');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(notes), 'README');
+    XLSX.writeFile(wb, name + '.xlsx');
+  } catch {
+    const q = v => v == null ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+    const a = el('a', {href: URL.createObjectURL(new Blob([sheet(V.groups[state.tab]).map(r => r.map(q).join(',')).join('\n')], {type: 'text/csv'})), download: `${name}_${V.groups[state.tab].name.toLowerCase()}.csv`});
+    document.body.append(a); a.click(); a.remove();
+  }
+}
+
+$('dl').addEventListener('click', download);
+$('more').addEventListener('click', () => { state.shown += 200; renderTable(); });
+let resizeTimer;
+addEventListener('resize', () => { clearTimeout(resizeTimer); if (DATA) resizeTimer = setTimeout(renderChart, 120); });
+addEventListener('scroll', hideTip, {passive: true});
+
+(async () => {
+  try { DATA = await (await fetch('panel2-data/papers.json')).json(); }
+  catch { $('lead').textContent = 'The data for this page could not be loaded.'; return; }
+  M = DATA.meta;
+  $('lead').textContent = `${M.journals.map(full).join(' and ')}. Papers published ${M.year_from} to ${M.year_to}. Generated ${M.generated}.`;
+  const refs = DATA.papers.reduce((s, p) => { for (let i = 1; i < p[6].length; i += 2) s += p[6][i]; return s; }, 0);
+  $('rules').textContent = `Bio / non-bio per author: the major field of Panel 1 (the field with most of the author's journal papers). ` +
+    `Non-inclusive needs every author to have a field; a paper with no bio author and an author without a field is not classified, like a paper without authors. ` +
+    `A reference counts when its year is known (${num(refs)} citations in ${num(DATA.papers.length)} papers). Each citation counts once per citing paper. ` +
+    `"Biology journals only" keeps the references whose journal is a biology journal (Panel 1, Table 3). No new data: this page uses the data of Panel 1.`;
+  render();
+})();
+</script>
+</body>
+</html>
