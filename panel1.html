@@ -61,6 +61,9 @@ header.top p { margin: 6px 0 0; color: var(--ink-2); max-width: 760px; }
 .jump a:hover { text-decoration: underline; }
 
 section.card { background: var(--raised); border: 1px solid var(--ring); border-radius: 10px; padding: 20px 22px 22px; margin-top: 18px; }
+section.card.settings { position: sticky; top: 0; z-index: 5; padding: 12px 22px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+section.card { scroll-margin-top: 120px; }
+@media (max-width: 760px) { section.card.settings { position: static; } section.card { scroll-margin-top: 12px; } }
 section.card h2 { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
 section.card h3 { font-size: 14px; font-weight: 600; margin: 24px 0 2px; }
 .q { color: var(--ink-2); margin: 0 0 4px; max-width: 780px; }
@@ -182,7 +185,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '9eff7671da5e' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === 'a734e1cad044' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -202,7 +205,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <div class="titlerow"><h1>Panel 1<span class="pill">Latest result</span></h1></div>
   <p id="lead"></p>
   <nav class="jump" aria-label="On this page">
-    <a href="#question">1 · Question</a><a href="#steps">2 · Steps</a><a href="#tables">3 · Tables</a><a href="#figure">4 · Figure</a>
+    <a href="#question">1 · Question</a><a href="#steps">2 · Steps</a><a href="#figure">3 · Figure</a><a href="#tables">4 · Tables</a>
   </nav>
 </header>
 
@@ -232,15 +235,28 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <p class="caption" id="rules"></p>
 </section>
 
-<section class="card" id="tables">
-  <h2>3 · Tables</h2>
-  <div class="filters"><span id="vlabel">Fields</span><div class="seg" role="group" aria-labelledby="vlabel" id="version"></div>
+<section class="card settings" id="settings" aria-label="Settings for the figure and the tables">
+  <div class="filters" style="margin-top:0"><span id="vlabel">Fields</span><div class="seg" role="group" aria-labelledby="vlabel" id="version"></div>
     <label for="minp" style="margin-left:10px">Authors with at least</label>
     <input type="number" id="minp" min="1" max="500" step="1" value="1" style="font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--axis);border-radius:6px;padding:4px 8px;width:76px">
     <span>journal papers</span>
-    <button class="more" id="minok" type="button" style="margin:0">Apply</button>
-    <button class="more" id="dlmain" type="button" style="margin:0 0 0 auto">Download this table (.xlsx)</button></div>
-  <p class="sub" id="minNote"></p>
+    <button class="more" id="minok" type="button" style="margin:0">Apply</button></div>
+  <p class="sub" id="minNote" style="margin-bottom:0"></p>
+  <p class="sub" style="margin:2px 0 0">These two settings apply to the figure (section 3) and the main table (section 4).</p>
+</section>
+
+<section class="card" id="figure">
+  <h2>3 · Figure</h2>
+  <p class="q" id="figq"></p>
+  <p class="sub">Per year. The numbers are the main table in section 4.</p>
+  <div class="legend"><span><i class="key line k1"></i><span id="lgA"></span></span><span><i class="key line k2"></i><span id="lgR"></span></span></div>
+  <div class="chart" id="chart"></div>
+  <p class="caption" id="figNote"></p>
+</section>
+
+<section class="card" id="tables">
+  <h2>4 · Tables</h2>
+  <div class="filters"><button class="more" id="dlmain" type="button" style="margin:0 0 0 auto">Download this table (.xlsx)</button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <p class="sub" id="tdesc" style="margin-top:10px"></p>
   <div class="tbar" id="tbar"><input type="search" id="q" placeholder="Search this table" aria-label="Search this table"><span id="count"></span></div>
@@ -248,14 +264,6 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <button class="more" id="more" type="button">Show more rows</button>
 </section>
 
-<section class="card" id="figure">
-  <h2>4 · Figure</h2>
-  <p class="q" id="figq"></p>
-  <p class="sub">Per year. Follows the two settings above the tables. The numbers are the main table in section 3.</p>
-  <div class="legend"><span><i class="key line k1"></i><span id="lgA"></span></span><span><i class="key line k2"></i><span id="lgR"></span></span></div>
-  <div class="chart" id="chart"></div>
-  <p class="caption" id="figNote"></p>
-</section>
 </div>
 <div id="tip" role="status"></div>
 
