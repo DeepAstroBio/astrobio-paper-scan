@@ -176,6 +176,19 @@ thead th { white-space: normal !important; }
 tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 </style>
 
+<script>
+// Browsers keep this page for 10 minutes. If a newer one has been published, load it now.
+(async () => {
+  try {
+    const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
+    const b = (await r.json()).build;
+    if (!r.ok || !b || b === '9eff7671da5e' || sessionStorage.getItem('panel1-build') === b) return;
+    sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
+    await fetch(location.pathname, {cache: 'reload'});
+    location.reload();
+  } catch {}
+})();
+</script>
 </head>
 <body>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
