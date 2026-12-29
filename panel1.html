@@ -208,30 +208,16 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 
 <section class="card" id="steps">
   <h2>2 · Steps</h2>
-  <p class="sub">A = author, P = publication, R = reference, J = journal. A journal gives the field (J → field).</p>
-  <h3>Three working tables</h3>
-  <dl class="defs">
-    <dt>Table 1</dt><dd id="d1"></dd>
-    <dt>Table 2</dt><dd id="d2"></dd>
-    <dt>Table 3</dt><dd id="d3"></dd>
-    <dt>Main table</dt><dd>One row per year: authors bio / non-bio, and referenced publications bio / non-bio.</dd>
-  </dl>
-  <h3>Main table, author columns (per year)</h3>
+  <p class="sub">A = author, P = publication, R = reference, J = journal.</p>
   <ol class="steps">
-    <li>Take all authors of the year's papers in Table 1.</li>
-    <li>Deduplicate: a person with several papers in the year counts once. The same person counts again in another year.</li>
-    <li>Look up each author's field in Table 2.</li>
-    <li>Count bio and non-bio.</li>
+    <li><b>Table 1.</b> <span id="d1"></span></li>
+    <li><b>Table 2.</b> <span id="d2"></span></li>
+    <li><b>Table 3.</b> <span id="d3"></span></li>
+    <li><b>Main table, authors.</b> For each year: take all authors of the year's papers in Table 1; deduplicate; look up each author's field in Table 2; count bio and non-bio.</li>
+    <li><b>Main table, publications.</b> For each year: take all references of the year's papers in Table 1; deduplicate; look up each referenced paper's field in Table 3; count bio and non-bio.</li>
+    <li><b>Compare.</b> For each year: % of authors that are bio against % of referenced papers that are bio.</li>
   </ol>
-  <h3>Main table, publication columns (per year)</h3>
-  <ol class="steps">
-    <li>Take all references of the year's papers in Table 1.</li>
-    <li>Deduplicate: a work cited by several papers in the year counts once.</li>
-    <li>Look up each referenced paper's field in Table 3.</li>
-    <li>Count bio and non-bio.</li>
-  </ol>
-  <h3>Rules</h3>
-  <dl class="defs" id="rules"></dl>
+  <p class="caption" id="rules"></p>
 </section>
 
 <section class="card" id="tables">
@@ -311,18 +297,12 @@ const hideTip = () => { tip.style.display = 'none'; };
 function renderText() {
   $('lead').textContent = `${M.journals.join(' and ')}. Papers published ${M.year_from} to ${M.year_to}. Generated ${M.generated}.`;
   $('dl').href = DATA.download;
-  $('d1').textContent = `All the astrobiology papers: year, paper, all authors, all references. ${num(C.papers)} papers.`;
-  $('d2').textContent = `All the authors of Table 1's papers: author name, all publications of this author, major field (bio / non-bio). ${num(C.authors)} authors.`;
-  $('d3').textContent = `All the referenced papers: referenced paper, journal, field (bio / non-bio). ${num(C.works)} referenced works.`;
-  const rules = [
-    ['Paper field', 'The field of its journal. Journal field: SCImago subject categories; fallback: OpenAlex topics. A paper in a multidisciplinary journal (Nature, Science, PNAS…) takes the field of its own OpenAlex topic.'],
-    ['Author field', 'Major field = the field with most of the author\'s journal papers. Bio = major field Biology; a tie that includes Biology counts as bio.'],
-    ['Non-bio', 'Any of the other seven fields: Astrobiology, Astronomy/planetary science, Geoscience, Chemistry/Biochemistry, Physics, Math and computer science, Others.'],
-    ['Left out', `Authors without an OpenAlex profile (${num(C.authors_nofield)} of ${num(C.authors)}). Referenced works without a DOI, not in OpenAlex, or not in a journal (${num(C.works_nofield)} of ${num(C.works)}).`],
-    ['Filter', `"Authors ≥ ${DATA.min_pubs} papers" also leaves out authors with fewer than ${DATA.min_pubs} journal papers.`],
-    ['Sources', `Papers and reference lists: Crossref (${num(C.refs_crossref)} papers); OpenAlex where Crossref has no list (${num(C.refs_openalex)}); no list in either (${num(C.refs_none)}). Author publication lists: OpenAlex, not Google Scholar (no public API). Year: Crossref publication date.`],
-  ];
-  $('rules').replaceChildren(...rules.flatMap(([k, v]) => [el('dt', {text: k}), el('dd', {text: v})]));
+  $('d1').textContent = `List all the astrobiology papers: year, paper, all authors, all references (${num(C.papers)} papers).`;
+  $('d2').textContent = `List all the authors of Table 1's papers (${num(C.authors)}). For each: all publications of this author, the journal of each, and the major field = the field with most of the author's journal papers (bio / non-bio).`;
+  $('d3').textContent = `List all the referenced papers of Table 1 (${num(C.works)}). For each: journal, and the field of that journal (bio / non-bio).`;
+  $('rules').textContent = `Deduplicate = count once within a year, again in another year. Journal field: SCImago subject categories. ` +
+    `Not counted: authors without an OpenAlex profile (${num(C.authors_nofield)}); referenced works without a DOI, not in OpenAlex or not in a journal (${num(C.works_nofield)}). ` +
+    `Sources: Crossref (papers, references), OpenAlex (author publications; used in place of Google Scholar).`;
 }
 
 function renderAnswer() {
