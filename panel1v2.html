@@ -198,7 +198,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1v2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '630036c23ee3' || sessionStorage.getItem('panel1v2-build') === b) return;
+    if (!r.ok || !b || b === '11098ebf31f2' || sessionStorage.getItem('panel1v2-build') === b) return;
     sessionStorage.setItem('panel1v2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -230,7 +230,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <li><b>Non-bio paper</b> = a paper with no bio author.</li>
     <li>Repeated for space science: a space science paper has at least one space science author.</li>
   </ul>
-  <p class="sub" style="margin-top:10px">Panel 1 counts authors. This page counts papers.</p>
+  <p class="sub" style="margin-top:10px">Panel 1 counts authors. This page counts papers, and compares them with the referenced works of Panel 1.</p>
 </section>
 
 <section class="card" id="steps">
@@ -242,6 +242,8 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <li><b>Astrobiology authors.</b> <span class="pill" style="margin-left:2px">Can be switched off</span> If an author's major field is astrobiology, take the author's second field. Without a second field the author is left out. Applied by default.</li>
     <li><b>Label the papers.</b> Bio paper: at least one bio author. Non-bio paper: no bio author.</li>
     <li><b>Main table.</b> For each year: number of bio papers, number of papers, % of papers that are bio.</li>
+    <li><b>Referenced works.</b> For each year: % of the referenced works that are bio, as in Panel 1 (Table 3 and main table).</li>
+    <li><b>Compare.</b> For each year: % of papers that are bio against % of referenced works that are bio.</li>
     <li><b>Repeat.</b> The same with space science in place of bio.</li>
   </ol>
   <p class="caption" id="rules"></p>
@@ -252,6 +254,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <div class="filters"><span id="vlabel">Compare</span><div class="seg" role="group" aria-labelledby="vlabel" id="version"></div></div>
   <div class="filters"><span id="ulabel">Papers with an author without a field</span><div class="seg" role="group" aria-labelledby="ulabel" id="unknown"></div></div>
   <p class="sub" id="unknownNote" style="margin:2px 0 0"></p>
+  <div class="filters"><span id="clabel">Count references</span><div class="seg" role="group" aria-labelledby="clabel" id="rdedup"></div></div>
   <div class="filters"><span id="glabel">Geoscience</span><div class="seg" role="group" aria-labelledby="glabel" id="geo"></div></div>
   <div class="filters"><span id="rlabel">Rule for astrobiology authors</span><div class="seg" role="group" aria-labelledby="rlabel" id="second"></div></div>
   <p class="sub" style="margin:6px 0 0">These settings apply to the figure (section 3) and the table (section 4).</p>
@@ -260,6 +263,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 <section class="card" id="figure">
   <h2>3 · Figure</h2>
   <p class="q" id="figq"></p>
+  <div class="legend"><span><i class="key line k1"></i><span id="lg1"></span></span><span><i class="key line k2"></i><span id="lg2"></span></span></div>
   <div class="chart" id="chart"></div>
   <p class="caption" id="figNote"></p>
 </section>
@@ -267,7 +271,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 <section class="card" id="tables">
   <h2>4 · Table</h2>
   <div class="filters"><span id="tdesc"></span><button class="more" id="dl" type="button" style="margin:0 0 0 auto">Download this table (.xlsx)</button></div>
-  <div class="tablewrap" style="max-width:760px"><table id="main" class="maintable"></table></div>
+  <div class="tablewrap" style="max-width:980px"><table id="main" class="maintable"></table></div>
   <p class="sub" style="margin-top:8px">The download also lists every paper with its label.</p>
 </section>
 </div>
@@ -285,7 +289,7 @@ const full = n => PUBLISHER[n] ? `${n} (${PUBLISHER[n]})` : n;
 let DATA, M;
 const JOURNALS = () => ({all: {label: 'Both journals', text: M.journals.map(full).join(' and '), idx: null, file: 'both'},
   ...Object.fromEntries(M.journals.map((n, i) => ['j' + i, {label: full(n), text: full(n), idx: i, file: n.toLowerCase().replace(/[^a-z0-9]+/g, '-')}]))});
-const state = {journal: 'j1', version: 'bio', unknown: 'non', second: true, geo: true};
+const state = {journal: 'j1', version: 'bio', unknown: 'non', second: true, geo: true, rdedup: true};
 
 const $ = id => document.getElementById(id);
 const SVG = new Set(['svg', 'g', 'line', 'path', 'rect', 'circle', 'text']);
@@ -313,7 +317,11 @@ function view() {
   for (const r of papers) rows[r.p[0] - M.year_from][r.label]++;
   const total = {year: 'Total', in: 0, out: 0, left: 0};
   for (const r of rows) for (const k of ['in', 'out', 'left']) total[k] += r[k];
-  for (const r of [...rows, total]) { r.n = r.in + r.out; r.share = r.n ? r.in / r.n : null; }
+  // referenced works of Panel 1: [works in the field, works with a field, citations in the field, citations with a field] per year
+  const R = DATA.refs[state.geo ? 'main' : 'alt'][state.journal][state.version], o = state.rdedup ? 0 : 2;
+  total.rIn = 0; total.rAll = 0;
+  rows.forEach((r, i) => { r.rIn = R[i][o]; r.rAll = R[i][o + 1]; total.rIn += r.rIn; total.rAll += r.rAll; });
+  for (const r of [...rows, total]) { r.n = r.in + r.out; r.share = r.n ? r.in / r.n : null; r.rShare = r.rAll ? r.rIn / r.rAll : null; }
   return {rows, total, papers, unknown: (state.geo ? DATA.papers : DATA.alt).filter(p => (J.idx == null || p[1] === J.idx) && p[col] === -1).length};
 }
 
@@ -337,41 +345,48 @@ function renderChart() {
   const host = $('chart'), V = view(), v = VERSIONS[state.version], rows = V.rows, n = rows.length;
   const W = host.clientWidth, Ht = 340, m = {l: 64, r: 18, t: 12, b: 46};
   const x = i => m.l + i * (W - m.l - m.r) / (n - 1), y = val => m.t + (1 - val) * (Ht - m.t - m.b);
-  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': `Line chart: percentage of the papers of each year that are ${v.name} papers, ${M.year_from} to ${M.year_to}. The numbers are in the table.`});
+  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': `Line chart: percentage of the papers of each year that are ${v.name} papers, and percentage of their referenced works that are ${v.name}, ${M.year_from} to ${M.year_to}. The numbers are in the table.`});
   for (let t = 0; t <= 100; t += 20)
     svg.append(el('line', {class: t ? 'gridline' : 'axisline', x1: m.l, x2: W - m.r, y1: y(t / 100), y2: y(t / 100)}), el('text', {x: m.l - 8, y: y(t / 100) + 4, 'text-anchor': 'end', text: t + '%'}));
   const every = W < 560 ? 5 : n > 16 ? 2 : 1;
   for (let i = 0; i < n; i += every) svg.append(el('text', {x: x(i), y: Ht - m.b + 17, 'text-anchor': 'middle', text: rows[i].year}));
   svg.append(el('text', {class: 'axistitle', x: (m.l + W - m.r) / 2, y: Ht - 6, 'text-anchor': 'middle', text: 'Year the paper was published'}));
-  svg.append(el('text', {class: 'axistitle', transform: `translate(13 ${(m.t + Ht - m.b) / 2}) rotate(-90)`, 'text-anchor': 'middle', text: `Papers that are ${v.name} papers (%)`}));
+  svg.append(el('text', {class: 'axistitle', transform: `translate(13 ${(m.t + Ht - m.b) / 2}) rotate(-90)`, 'text-anchor': 'middle', text: `Share that is ${v.name} (%)`}));
   const hair = el('line', {class: 'hair', y1: m.t, y2: Ht - m.b, visibility: 'hidden'});
   svg.append(hair);
-  let d = '', pen = false;   // a year without papers breaks the line
-  rows.forEach((r, i) => { if (r.share == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r.share).toFixed(1); pen = true; });
-  svg.append(el('path', {d, fill: 'none', style: 'stroke:var(--s1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round'}));
-  const dot = el('circle', {r: 4.5, style: 'fill:var(--s1);stroke:var(--raised);stroke-width:2', visibility: 'hidden'});
-  svg.append(dot);
+  const S = [['share', 's1'], ['rShare', 's2']];
+  const dots = S.map(([f, color]) => {
+    let d = '', pen = false;   // a year without papers breaks the line
+    rows.forEach((r, i) => { if (r[f] == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r[f]).toFixed(1); pen = true; });
+    svg.append(el('path', {d, fill: 'none', style: `stroke:var(--${color});stroke-width:2;stroke-linejoin:round;stroke-linecap:round`}));
+    return el('circle', {r: 4.5, style: `fill:var(--${color});stroke:var(--raised);stroke-width:2`, visibility: 'hidden'});
+  });
+  svg.append(...dots);
   const hit = el('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, style: 'fill:transparent'});
   hit.addEventListener('pointermove', e => {
     const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - host.getBoundingClientRect().left - m.l) / ((W - m.l - m.r) / (n - 1))))), r = rows[i];
     hair.setAttribute('x1', x(i)); hair.setAttribute('x2', x(i)); hair.setAttribute('visibility', 'visible');
-    dot.setAttribute('visibility', r.share == null ? 'hidden' : 'visible');
-    if (r.share != null) { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(r.share)); }
-    showTip(e, String(r.year), [{key: 'k1', value: pct(r.share), name: `${v.name} papers (${num(r.in)} of ${num(r.n)})`}]);
+    dots.forEach((dot, k) => { const val = r[S[k][0]]; dot.setAttribute('visibility', val == null ? 'hidden' : 'visible');
+      if (val != null) { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(val)); } });
+    showTip(e, String(r.year), [{key: 'k1', value: pct(r.share), name: `papers ${v.name} (${num(r.in)} of ${num(r.n)})`},
+      {key: 'k2', value: pct(r.rShare), name: `${refWord()} ${v.name} (${num(r.rIn)} of ${num(r.rAll)})`}]);
   });
-  hit.addEventListener('pointerleave', () => { hideTip(); hair.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); });
+  hit.addEventListener('pointerleave', () => { hideTip(); hair.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
   svg.append(hit);
   host.replaceChildren(svg);
 }
 
+const refWord = () => state.rdedup ? 'referenced works' : 'citations';
+const tableHead = () => { const v = VERSIONS[state.version], R = refWord()[0].toUpperCase() + refWord().slice(1);
+  return ['Year', 'Papers', `${v.Name} papers`, `Non-${v.name} papers`, `% papers ${v.name}`, R, `${v.Name} ${refWord()}`, `% ${refWord()} ${v.name}`, ...(state.unknown === 'out' ? ['Papers left out'] : [])]; };
 function renderTable() {
   const V = view(), v = VERSIONS[state.version], left = state.unknown === 'out';
-  const head = ['Year', 'Papers', `${v.Name} papers`, `Non-${v.name} papers`, `% ${v.name} papers`, ...(left ? ['Left out'] : [])];
-  const tr = (r, cls) => el('tr', {class: cls}, [r.year, num(r.n), num(r.in), num(r.out), pct(r.share), ...(left ? [num(r.left)] : [])]
+  const head = tableHead();
+  const tr = (r, cls) => el('tr', {class: cls}, [r.year, num(r.n), num(r.in), num(r.out), pct(r.share), num(r.rAll), num(r.rIn), pct(r.rShare), ...(left ? [num(r.left)] : [])]
     .map((t, i) => el('td', {class: i ? 'num' : null, text: String(t)})));
   $('main').replaceChildren(el('thead', null, el('tr', null, head.map((c, i) => el('th', {class: i ? 'num' : null, text: c})))),
     el('tbody', null, V.rows.map(r => tr(r)), tr(V.total, 'total')));
-  $('tdesc').textContent = `${JOURNALS()[state.journal].text}. Papers = ${v.name} papers + non-${v.name} papers.`;
+  $('tdesc').textContent = `${JOURNALS()[state.journal].text}. Papers = ${v.name} papers + non-${v.name} papers. ${refWord()[0].toUpperCase() + refWord().slice(1)}: those in a journal with a field.`;
 }
 
 function seg(id, options, key) {
@@ -383,22 +398,25 @@ function render() {
   seg('journal', Object.entries(JOURNALS()).map(([k, j]) => [k, j.label]), 'journal');
   seg('version', Object.entries(VERSIONS).map(([k, x]) => [k, x.label]), 'version');
   seg('unknown', [['non', `Counted as non-${v.name}`], ['out', 'Left out']], 'unknown');
+  seg('rdedup', [[true, 'Deduplicated: once per year'], [false, 'Not deduplicated: once per citation']], 'rdedup');
+  $('lg1').textContent = `% papers ${v.name}`;
+  $('lg2').textContent = `% ${refWord()} ${v.name}`;
   seg('geo', [[true, 'Counted as space science'], [false, 'A field of its own']], 'geo');
   seg('second', [[true, 'On: use the second field'], [false, 'Off: keep astrobiology']], 'second');
   $('unknownNote').textContent = `${num(V.unknown)} papers have no ${v.name} author and at least one author without a field (or no listed author). ` +
     (state.unknown === 'non' ? `They count as non-${v.name}.` : 'They are left out of the figure and the table.');
-  $('figq').textContent = `Share of the papers of each year that are ${v.name} papers (at least one ${v.name} author).` +
+  $('figq').textContent = `Share of ${v.name} papers (at least one ${v.name} author) vs share of ${v.name} among the referenced works.` +
     (state.version === 'astro' && state.geo ? ' Space science includes geoscience.' : '');
-  $('figNote').textContent = `Per year. The numbers are the table in section 4. The axis always runs from 0 to 100%. Total: ${pct(V.total.share)} (${num(V.total.in)} of ${num(V.total.n)} papers).`;
+  $('figNote').textContent = `Per year. The numbers are the table in section 4. The axis always runs from 0 to 100%. Total: papers ${pct(V.total.share)} (${num(V.total.in)} of ${num(V.total.n)}), ${refWord()} ${pct(V.total.rShare)} (${num(V.total.rIn)} of ${num(V.total.rAll)}).`;
   renderChart(); renderTable();
 }
 
 // Excel file: the main table as set, every paper with its label, and the settings
 async function download() {
   const V = view(), v = VERSIONS[state.version], J = JOURNALS()[state.journal], left = state.unknown === 'out';
-  const name = `panel1v2_${J.file}_${state.version}${left ? '_unknown-left-out' : ''}${state.second ? '' : '_astrobio-kept'}${state.geo ? '' : '_geo-separate'}`;
-  const head = ['Year', 'Papers', `${v.Name} papers`, `Non-${v.name} papers`, `% ${v.name} papers`, ...(left ? ['Left out'] : [])];
-  const main = [head, ...[...V.rows, V.total].map(r => [r.year, r.n, r.in, r.out, r.share, ...(left ? [r.left] : [])])];
+  const name = `panel1v2_${J.file}_${state.version}${left ? '_unknown-left-out' : ''}${state.rdedup ? '' : '_refs-per-citation'}${state.second ? '' : '_astrobio-kept'}${state.geo ? '' : '_geo-separate'}`;
+  const head = tableHead();
+  const main = [head, ...[...V.rows, V.total].map(r => [r.year, r.n, r.in, r.out, r.share, r.rAll, r.rIn, r.rShare, ...(left ? [r.left] : [])])];
   const LABEL = {in: `${v.Name} paper`, out: `Non-${v.name} paper`, left: 'Left out'};
   const list = [['Year', 'Paper', 'DOI', 'Journal', 'Label'], ...V.papers.map(r => [r.p[0], r.p[4], r.p[5], M.journals[r.p[1]], LABEL[r.label]])];
   const notes = [[`Panel 1 v2: ${v.label}`], [`Journals: ${J.text}, papers published ${M.year_from} to ${M.year_to}. Data generated ${M.generated}.`],
@@ -406,11 +424,12 @@ async function download() {
     [left ? `Papers with no ${v.name} author and an author without a field (or no listed author) are left out.` : `Papers with no ${v.name} author and an author without a field (or no listed author) count as non-${v.name}.`],
     [state.geo ? 'Geoscience counts as space science.' : 'Geoscience is a field of its own.'],
     [state.second ? 'Rule for astrobiology authors ON: an author whose major field is astrobiology counts by the second field; without one the author is left out.' : 'Rule for astrobiology authors OFF: an author whose major field is astrobiology counts as astrobiology.'],
-    [`% ${v.name} papers = ${v.name} papers / papers.`]];
+    [`% papers ${v.name} = ${v.name} papers / papers.`],
+    [state.rdedup ? 'Referenced works: those in a journal with a field (Panel 1, Table 3), counted once per year, again in every year they are cited.' : 'Citations: references in a journal with a field (Panel 1, Table 3), counted once for every citation.']];
   try {
     if (!window.XLSX) await new Promise((ok, fail) => document.head.append(el('script', {src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', onload: ok, onerror: fail})));
     const wb = XLSX.utils.book_new(), wm = XLSX.utils.aoa_to_sheet(main);
-    for (let r = 1; r < main.length; r++) { const c = wm[XLSX.utils.encode_cell({r, c: 4})]; if (c && typeof c.v === 'number') c.z = '0.0%'; }
+    for (let r = 1; r < main.length; r++) { for (const k of [4, 7]) { const c = wm[XLSX.utils.encode_cell({r, c: k})]; if (c && typeof c.v === 'number') c.z = '0.0%'; } }
     wm['!cols'] = head.map(() => ({wch: 24}));
     XLSX.utils.book_append_sheet(wb, wm, 'Main');
     const wl = XLSX.utils.aoa_to_sheet(list); wl['!cols'] = [{wch: 6}, {wch: 70}, {wch: 28}, {wch: 34}, {wch: 24}];
@@ -438,6 +457,7 @@ addEventListener('scroll', hideTip, {passive: true});
   $('lead').textContent = `${M.journals.map(full).join(' and ')}. Papers published ${M.year_from} to ${M.year_to}. Generated ${M.generated}.`;
   $('rules').textContent = `Bio / non-bio per author: the major field of Panel 1 (the field with most of the author's journal papers). ` +
     `An author without a field has no OpenAlex profile or no journal paper with a field. A paper with no bio author and such an author can be counted as non-bio or left out (settings). ` +
+    `Referenced works: those in a journal with a field; the field of the journal, or in a multidisciplinary or astrobiology journal the field shared by the first and the last author (Panel 1, Table 3). ` +
     `This page uses the data of Panel 1 and the paper labels of Panel 2 (inclusive = bio paper).`;
   render();
 })();
