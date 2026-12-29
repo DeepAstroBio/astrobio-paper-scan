@@ -190,7 +190,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === 'fd0f9e87a5b0' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === '84b2902308a6' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -285,7 +285,7 @@ const PUBLISHER = {'International Journal of Astrobiology': 'Cambridge', 'Astrob
 const full = n => PUBLISHER[n] ? `${n} (${PUBLISHER[n]})` : n;
 const JOURNALS = () => ({all: {label: 'Both journals', text: M.journals.map(full).join(' and '), mask: (1 << M.journals.length) - 1, file: 'both'},
   ...Object.fromEntries(M.journals.map((n, i) => ['j' + i, {label: full(n), text: full(n), mask: 1 << i, file: n.toLowerCase().replace(/[^a-z0-9]+/g, '-')}]))});
-const state = {journal: 'all', version: 'bio', min: 1, tab: 0, shown: 100, q: ''};
+const state = {journal: 'j1', version: 'bio', min: 1, tab: 0, shown: 100, q: ''};
 const loaded = {};
 
 const $ = id => document.getElementById(id);
