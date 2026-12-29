@@ -108,6 +108,7 @@ ol.summary li { margin: 6px 0; }
 .chart { position: relative; margin-top: 4px; }
 .chart svg { display: block; width: 100%; overflow: visible; }
 .chart text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+.chart text.axistitle { fill: var(--ink); font-size: 12px; font-weight: 600; }
 .chart text.val { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
 .chart text.rowlabel { fill: var(--ink); font-size: 12.5px; }
 .chart text.grouplabel { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
@@ -197,7 +198,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '3a06ddc32ed9' || sessionStorage.getItem('panel2-build') === b) return;
+    if (!r.ok || !b || b === 'ec680dd8b296' || sessionStorage.getItem('panel2-build') === b) return;
     sessionStorage.setItem('panel2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -365,7 +366,7 @@ const hideTip = () => { tip.style.display = 'none'; };
 function renderChart() {
   const host = $('chart'), V = view(), share = state.ymode === 'share';
   const series = V.groups.map(G => ({...G, vals: G.total.slice(1, MAXA + 2).map(c => share ? (G.n ? c / G.n : 0) : c)}));
-  const W = host.clientWidth, Ht = 340, m = {l: 56, r: 16, t: 12, b: 42}, n = MAXA + 1;
+  const W = host.clientWidth, Ht = 340, m = {l: 76, r: 16, t: 12, b: 46}, n = MAXA + 1;
   const top = Math.max(1e-9, ...series.flatMap(s => s.vals));
   const step = (() => { const raw = top / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw); })();
   const ymax = Math.ceil(top / step - 1e-9) * step;
@@ -376,7 +377,8 @@ function renderChart() {
     svg.append(el('line', {class: t ? 'gridline' : 'axisline', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t)}), el('text', {x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', text: fmt(t)}));
   const every = W < 560 ? 10 : 5;
   for (let i = 0; i < n; i += every) svg.append(el('text', {x: x(i), y: Ht - m.b + 17, 'text-anchor': 'middle', text: i}));
-  svg.append(el('text', {x: (m.l + W - m.r) / 2, y: Ht - 4, 'text-anchor': 'middle', text: 'Age of the cited work when cited (years): year of the paper − year of the reference'}));
+  svg.append(el('text', {class: 'axistitle', x: (m.l + W - m.r) / 2, y: Ht - 6, 'text-anchor': 'middle', text: W < 560 ? 'Age of the cited work (years)' : 'Age of the cited work, in years = year of the paper − year of the reference'}));
+  svg.append(el('text', {class: 'axistitle', transform: `translate(13 ${(m.t + Ht - m.b) / 2}) rotate(-90)`, 'text-anchor': 'middle', text: share ? 'Share of the group\'s citations' : 'Number of citations'}));
   const hair = el('line', {class: 'hair', y1: m.t, y2: Ht - m.b, visibility: 'hidden'});
   svg.append(hair);
   const dots = series.map(s => {

@@ -108,6 +108,7 @@ ol.summary li { margin: 6px 0; }
 .chart { position: relative; margin-top: 4px; }
 .chart svg { display: block; width: 100%; overflow: visible; }
 .chart text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+.chart text.axistitle { fill: var(--ink); font-size: 12px; font-weight: 600; }
 .chart text.val { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
 .chart text.rowlabel { fill: var(--ink); font-size: 12.5px; }
 .chart text.grouplabel { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
@@ -190,7 +191,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '84b2902308a6' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === '2f23ea96e02c' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -418,7 +419,7 @@ async function renderTable() {
 // ---- figure
 function renderChart() {
   const host = $('chart'), rows = main().rows, v = VERSIONS[state.version];
-  const W = host.clientWidth, Ht = 320, m = {l: 44, r: 16, t: 12, b: 40}, n = rows.length;
+  const W = host.clientWidth, Ht = 320, m = {l: 66, r: 16, t: 12, b: 44}, n = rows.length;
   const series = [{key: 'k1', color: 's1', col: COL.aPct, name: `authors ${v.name}`, a: COL.aIn, b: COL.aOut},
                   {key: 'k2', color: 's2', col: COL.rPct, name: `referenced works ${v.name}`, a: COL.rIn, b: COL.rOut}];
   const top = Math.max(...rows.flatMap(r => [r[COL.aPct] || 0, r[COL.rPct] || 0])), ymax = Math.ceil(top * 10 + 0.01) / 10;
@@ -428,7 +429,8 @@ function renderChart() {
     svg.append(el('line', {class: t ? 'gridline' : 'axisline', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t)}), el('text', {x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', text: pct(t)}));
   const every = W < 560 ? 5 : W < 900 ? 2 : 1;
   rows.forEach((r, i) => { if ((r[COL.year] - rows[0][COL.year]) % every === 0) svg.append(el('text', {x: x(i), y: Ht - m.b + 17, 'text-anchor': 'middle', text: every === 1 ? "'" + String(r[COL.year]).slice(2) : r[COL.year]})); });
-  svg.append(el('text', {x: (m.l + W - m.r) / 2, y: Ht - 4, 'text-anchor': 'middle', text: 'Publication year'}));
+  svg.append(el('text', {class: 'axistitle', x: (m.l + W - m.r) / 2, y: Ht - 6, 'text-anchor': 'middle', text: 'Publication year of the astrobiology papers'}));
+  svg.append(el('text', {class: 'axistitle', transform: `translate(13 ${(m.t + Ht - m.b) / 2}) rotate(-90)`, 'text-anchor': 'middle', text: `Share that is ${v.name} (%)`}));
   const hair = el('line', {class: 'hair', y1: m.t, y2: Ht - m.b, visibility: 'hidden'});
   svg.append(hair);
   const dots = series.map(s => {
