@@ -197,7 +197,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === 'b469abaf7cad' || sessionStorage.getItem('panel2-build') === b) return;
+    if (!r.ok || !b || b === '3909ac076ef1' || sessionStorage.getItem('panel2-build') === b) return;
     sessionStorage.setItem('panel2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -288,7 +288,7 @@ const full = n => PUBLISHER[n] ? `${n} (${PUBLISHER[n]})` : n;
 let DATA, M;
 const JOURNALS = () => ({all: {label: 'Both journals', text: M.journals.map(full).join(' and '), idx: null, file: 'both'},
   ...Object.fromEntries(M.journals.map((n, i) => ['j' + i, {label: full(n), text: full(n), idx: i, file: n.toLowerCase().replace(/[^a-z0-9]+/g, '-')}]))});
-const state = {journal: 'all', version: 'bio', scope: 'all', ymode: 'count', tab: 0, shown: 100};
+const state = {journal: 'j1', version: 'bio', scope: 'all', ymode: 'count', tab: 0, shown: 100};
 const GROUPS = [{g: 1, name: 'Inclusive', key: 'k1', color: 's1'}, {g: 0, name: 'Non-inclusive', key: 'k2', color: 's2'}];
 
 const $ = id => document.getElementById(id);
@@ -498,6 +498,7 @@ addEventListener('scroll', hideTip, {passive: true});
   try { DATA = await (await fetch('panel2-data/papers.json')).json(); }
   catch { $('lead').textContent = 'The data for this page could not be loaded.'; return; }
   M = DATA.meta;
+  { const i = M.journals.indexOf('Astrobiology'); state.journal = i < 0 ? 'all' : 'j' + i; }   // the notes use Astrobiology (Sage)
   $('lead').textContent = `${M.journals.map(full).join(' and ')}. Papers published ${M.year_from} to ${M.year_to}. Generated ${M.generated}.`;
   const refs = DATA.papers.reduce((s, p) => { for (let i = 1; i < p[6].length; i += 2) s += p[6][i]; return s; }, 0);
   $('rules').textContent = `Bio / non-bio per author: the major field of Panel 1 (the field with most of the author's journal papers). ` +
