@@ -13,7 +13,8 @@
   --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
   --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
   --head: #e7e5f6; --link: #1c5cab; --wash: rgba(42,120,214,0.07);
-  --s1: #257de0; --s2: #f47230;  /* series: astrobiology papers, biology works */
+  --s1: #257de0; --s2: #f47230;  /* series: papers, referenced works */
+  --s3: #0f8f7e; --s4: #7b5bd6;  /* second figure: bio, space science */
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -22,7 +23,7 @@
     --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
     --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
     --head: #2a2840; --link: #86b6ef; --wash: rgba(57,135,229,0.12);
-    --s1: #338ced; --s2: #e76624;
+    --s1: #338ced; --s2: #e76624; --s3: #2fbfa8; --s4: #a08cee;
   }
 }
 :root[data-theme="dark"] {
@@ -31,7 +32,7 @@
   --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
   --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
   --head: #2a2840; --link: #86b6ef; --wash: rgba(57,135,229,0.12);
-  --s1: #338ced; --s2: #e76624;
+  --s1: #338ced; --s2: #e76624; --s3: #2fbfa8; --s4: #a08cee;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 16px; }
@@ -100,7 +101,7 @@ ol.summary li { margin: 6px 0; }
 .tile .note { color: var(--muted); font-size: 12px; }
 .key { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; }
 .key.line { width: 14px; height: 2px; border-radius: 1px; vertical-align: middle; }
-.k1 { background: var(--s1); } .k2 { background: var(--s2); }
+.k1 { background: var(--s1); } .k2 { background: var(--s2); } .k3 { background: var(--s3); } .k4 { background: var(--s4); }
 
 /* charts */
 .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-2); margin: 6px 0 2px; }
@@ -198,7 +199,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1v2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '672d448073fd' || sessionStorage.getItem('panel1v2-build') === b) return;
+    if (!r.ok || !b || b === 'b34dfd71239d' || sessionStorage.getItem('panel1v2-build') === b) return;
     sessionStorage.setItem('panel1v2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -218,7 +219,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <div class="titlerow"><h1>Panel 1 v2<span class="pill">Latest result</span></h1></div>
   <p id="lead"></p>
   <nav class="jump" aria-label="On this page">
-    <a href="#question">1 · Question</a><a href="#steps">2 · Steps</a><a href="#figure">3 · Figure</a><a href="#tables">4 · Table</a>
+    <a href="#question">1 · Question</a><a href="#steps">2 · Steps</a><a href="#figure">3 · Figures</a><a href="#tables">4 · Table</a>
   </nav>
 </header>
 
@@ -245,6 +246,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <li><b>Main table.</b> For each year: number of bio papers, number of papers, % of papers that are bio.</li>
     <li><b>Referenced works.</b> For each year: % of the referenced works that are bio, as in Panel 1 (Table 3 and main table).</li>
     <li><b>Compare.</b> For each year: % of papers that are bio against % of referenced works that are bio.</li>
+    <li><b>Ratio.</b> For each year: % of papers that are bio ÷ % of referenced works that are bio. The same for space science. Second figure: one line each.</li>
     <li><b>Repeat.</b> The same with space science in place of bio.</li>
   </ol>
   <p class="caption" id="rules"></p>
@@ -262,15 +264,21 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <div class="filters"><span id="clabel">Count references</span><div class="seg" role="group" aria-labelledby="clabel" id="rdedup"></div></div>
   <div class="filters"><span id="glabel">Geoscience</span><div class="seg" role="group" aria-labelledby="glabel" id="geo"></div></div>
   <div class="filters"><span id="rlabel">Rule for astrobiology authors</span><div class="seg" role="group" aria-labelledby="rlabel" id="second"></div></div>
-  <p class="sub" style="margin:6px 0 0">These settings apply to the figure (section 3) and the table (section 4).</p>
+  <p class="sub" style="margin:6px 0 0">These settings apply to the figures (section 3) and the table (section 4).</p>
 </section>
 
 <section class="card" id="figure">
-  <h2>3 · Figure</h2>
+  <h2>3 · Figures</h2>
   <p class="q" id="figq"></p>
   <div class="legend"><span><i class="key line k1"></i><span id="lg1"></span></span><span><i class="key line k2"></i><span id="lg2"></span></span></div>
   <div class="chart" id="chart"></div>
   <p class="caption" id="figNote"></p>
+  <h3 id="ratioTitle"></h3>
+  <p class="q" id="ratioq"></p>
+  <div class="legend"><span><i class="key line k3"></i><span id="lg3"></span></span><span><i class="key line k4"></i><span id="lg4"></span></span>
+    <span><svg width="22" height="6" aria-hidden="true"><line x1="0" x2="22" y1="3" y2="3" style="stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:6 4"/></svg>1 = same share</span></div>
+  <div class="chart" id="ratio"></div>
+  <p class="caption" id="ratioNote"></p>
 </section>
 
 <section class="card" id="tables">
@@ -313,8 +321,8 @@ const num = n => n.toLocaleString('en-US');
 const pct = (x, d = 1) => x == null ? '–' : (100 * x).toFixed(d) + '%';
 
 // ---- the numbers for the current settings
-function view() {
-  const v = VERSIONS[state.version], J = JOURNALS()[state.journal], P = DATA.people[state.geo ? 'main' : 'alt'], F = P.fields, target = F.indexOf(v.field);
+function view(version = state.version) {
+  const v = VERSIONS[version], J = JOURNALS()[state.journal], P = DATA.people[state.geo ? 'main' : 'alt'], F = P.fields, target = F.indexOf(v.field);
   const papers = [];
   let few = 0;
   DATA.papers.forEach((p, i) => {
@@ -342,10 +350,11 @@ function view() {
   const total = {year: 'Total', in: 0, out: 0, left: 0};
   for (const r of rows) for (const k of ['in', 'out', 'left']) total[k] += r[k];
   // referenced works of Panel 1: [works in the field, works with a field, citations in the field, citations with a field] per year
-  const R = DATA.refs[state.geo ? 'main' : 'alt'][state.journal][state.version], o = state.rdedup ? 0 : 2;
+  const R = DATA.refs[state.geo ? 'main' : 'alt'][state.journal][version], o = state.rdedup ? 0 : 2;
   total.rIn = 0; total.rAll = 0;
   rows.forEach((r, i) => { r.rIn = R[i][o]; r.rAll = R[i][o + 1]; total.rIn += r.rIn; total.rAll += r.rAll; });
-  for (const r of [...rows, total]) { r.n = r.in + r.out; r.share = r.n ? r.in / r.n : null; r.rShare = r.rAll ? r.rIn / r.rAll : null; }
+  for (const r of [...rows, total]) { r.n = r.in + r.out; r.share = r.n ? r.in / r.n : null; r.rShare = r.rAll ? r.rIn / r.rAll : null;
+    r.ratio = r.share != null && r.rShare ? r.share / r.rShare : null; }
   return {rows, total, papers, few, authorships: papers.reduce((s, r) => s + DATA.paper_authors[DATA.papers.indexOf(r.p)].length, 0), unknown: papers.filter(r => r.unk).length};
 }
 
@@ -365,6 +374,51 @@ function showTip(evt, head, rows) {
 const hideTip = () => { tip.style.display = 'none'; };
 
 // ---- figure: one line, % of the year's papers that are bio; the axis is always 0 to 100%
+// ---- second figure: % papers ÷ % referenced works, one line for bio and one for space science
+const RATIO = [['bio', 's3', 'k3'], ['astro', 's4', 'k4']];
+function renderRatio() {
+  const host = $('ratio'), series = RATIO.map(([k, color, key]) => ({v: VERSIONS[k], color, key, V: view(k)})), rows = series[0].V.rows, n = rows.length;
+  const W = host.clientWidth, Ht = 320, m = {l: 64, r: 18, t: 12, b: 46};
+  const top = Math.max(1.2, ...series.flatMap(s => s.V.rows.map(r => r.ratio || 0))), step = top <= 2.5 ? 0.5 : top <= 5 ? 1 : Math.ceil(top / 5), ymax = Math.ceil(top / step - 1e-9) * step;
+  const x = i => m.l + i * (W - m.l - m.r) / (n - 1), y = val => m.t + (1 - val / ymax) * (Ht - m.t - m.b);
+  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': `Line chart: share of papers divided by share of ${refWord()}, per year, for bio and for space science. The numbers are in the download.`});
+  for (let t = 0; t <= ymax + step / 2; t += step)
+    svg.append(el('line', {class: t ? 'gridline' : 'axisline', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t)}), el('text', {x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', text: t.toFixed(step < 1 ? 1 : 0)}));
+  svg.append(el('line', {class: 'ref', x1: m.l, x2: W - m.r, y1: y(1), y2: y(1)}));
+  const every = W < 560 ? 5 : n > 16 ? 2 : 1;
+  for (let i = 0; i < n; i += every) svg.append(el('text', {x: x(i), y: Ht - m.b + 17, 'text-anchor': 'middle', text: rows[i].year}));
+  svg.append(el('text', {class: 'axistitle', x: (m.l + W - m.r) / 2, y: Ht - 6, 'text-anchor': 'middle', text: 'Year the paper was published'}));
+  svg.append(el('text', {class: 'axistitle', transform: `translate(13 ${(m.t + Ht - m.b) / 2}) rotate(-90)`, 'text-anchor': 'middle', text: `% papers ÷ % ${refWord()}`}));
+  const hair = el('line', {class: 'hair', y1: m.t, y2: Ht - m.b, visibility: 'hidden'});
+  svg.append(hair);
+  const dots = series.map(s => {
+    let d = '', pen = false;
+    s.V.rows.forEach((r, i) => { if (r.ratio == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r.ratio).toFixed(1); pen = true; });
+    svg.append(el('path', {d, fill: 'none', style: `stroke:var(--${s.color});stroke-width:2;stroke-linejoin:round;stroke-linecap:round`}));
+    return el('circle', {r: 4.5, style: `fill:var(--${s.color});stroke:var(--raised);stroke-width:2`, visibility: 'hidden'});
+  });
+  svg.append(...dots);
+  const hit = el('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, style: 'fill:transparent'});
+  hit.addEventListener('pointermove', e => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - host.getBoundingClientRect().left - m.l) / ((W - m.l - m.r) / (n - 1)))));
+    hair.setAttribute('x1', x(i)); hair.setAttribute('x2', x(i)); hair.setAttribute('visibility', 'visible');
+    dots.forEach((dot, k) => { const val = series[k].V.rows[i].ratio; dot.setAttribute('visibility', val == null ? 'hidden' : 'visible');
+      if (val != null) { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(val)); } });
+    showTip(e, String(rows[i].year), series.map(s => { const r = s.V.rows[i];
+      return {key: s.key, value: r.ratio == null ? '–' : r.ratio.toFixed(2), name: `${s.v.name}: ${pct(r.share)} of papers ÷ ${pct(r.rShare)} of ${refWord()}`}; }));
+  });
+  hit.addEventListener('pointerleave', () => { hideTip(); hair.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
+  svg.append(hit);
+  host.replaceChildren(svg);
+  const f2 = x => x == null ? '–' : x.toFixed(2);
+  $('ratioTitle').textContent = `Papers ÷ ${refWord()}`;
+  $('ratioq').textContent = `Share of papers divided by share of ${refWord()}: one line for bio, one for space science.` + (state.geo ? ' Space science includes geoscience.' : '');
+  $('lg3').textContent = `Bio: % papers bio ÷ % ${refWord()} bio`;
+  $('lg4').textContent = `Space science: % papers space science ÷ % ${refWord()} space science`;
+  $('ratioNote').textContent = `Per year. Above 1: the field has a larger share of the papers than of the ${refWord()}. This figure shows both fields whatever "Compare" is set to; the other settings apply. ` +
+    `Total: bio ${f2(series[0].V.total.ratio)}, space science ${f2(series[1].V.total.ratio)}.`;
+}
+
 function renderChart() {
   const host = $('chart'), V = view(), v = VERSIONS[state.version], rows = V.rows, n = rows.length;
   const W = host.clientWidth, Ht = 340, m = {l: 64, r: 18, t: 12, b: 46};
@@ -402,11 +456,11 @@ function renderChart() {
 
 const refWord = () => state.rdedup ? 'referenced works' : 'citations';
 const tableHead = () => { const v = VERSIONS[state.version], R = refWord()[0].toUpperCase() + refWord().slice(1);
-  return ['Year', 'Papers', `${v.Name} papers`, `Non-${v.name} papers`, `% papers ${v.name}`, R, `${v.Name} ${refWord()}`, `% ${refWord()} ${v.name}`, ...(state.unknown === 'out' ? ['Papers left out'] : [])]; };
+  return ['Year', 'Papers', `${v.Name} papers`, `Non-${v.name} papers`, `% papers ${v.name}`, R, `${v.Name} ${refWord()}`, `% ${refWord()} ${v.name}`, `% papers ÷ % ${refWord()}`, ...(state.unknown === 'out' ? ['Papers left out'] : [])]; };
 function renderTable() {
   const V = view(), v = VERSIONS[state.version], left = state.unknown === 'out';
   const head = tableHead();
-  const tr = (r, cls) => el('tr', {class: cls}, [r.year, num(r.n), num(r.in), num(r.out), pct(r.share), num(r.rAll), num(r.rIn), pct(r.rShare), ...(left ? [num(r.left)] : [])]
+  const tr = (r, cls) => el('tr', {class: cls}, [r.year, num(r.n), num(r.in), num(r.out), pct(r.share), num(r.rAll), num(r.rIn), pct(r.rShare), r.ratio == null ? '–' : r.ratio.toFixed(2), ...(left ? [num(r.left)] : [])]
     .map((t, i) => el('td', {class: i ? 'num' : null, text: String(t)})));
   $('main').replaceChildren(el('thead', null, el('tr', null, head.map((c, i) => el('th', {class: i ? 'num' : null, text: c})))),
     el('tbody', null, V.rows.map(r => tr(r)), tr(V.total, 'total')));
@@ -434,7 +488,7 @@ function render() {
   $('figq').textContent = `Share of ${v.name} papers (${v.name} is the field with the most authors) vs share of ${v.name} among the referenced works.` +
     (state.version === 'astro' && state.geo ? ' Space science includes geoscience.' : '');
   $('figNote').textContent = `Per year. The numbers are the table in section 4. The axis always runs from 0 to 100%. Total: papers ${pct(V.total.share)} (${num(V.total.in)} of ${num(V.total.n)}), ${refWord()} ${pct(V.total.rShare)} (${num(V.total.rIn)} of ${num(V.total.rAll)}).`;
-  renderChart(); renderTable();
+  renderChart(); renderRatio(); renderTable();
 }
 
 // Excel file: the main table as set, every paper with its label, and the settings
@@ -442,7 +496,7 @@ async function download() {
   const V = view(), v = VERSIONS[state.version], J = JOURNALS()[state.journal], left = state.unknown === 'out';
   const name = `panel1v2_${J.file}_${state.version}_min${state.min}${left ? '_unknown-left-out' : ''}${state.rdedup ? '' : '_refs-per-citation'}${state.second ? '' : '_astrobio-kept'}${state.geo ? '' : '_geo-separate'}`;
   const head = tableHead();
-  const main = [head, ...[...V.rows, V.total].map(r => [r.year, r.n, r.in, r.out, r.share, r.rAll, r.rIn, r.rShare, ...(left ? [r.left] : [])])];
+  const main = [head, ...[...V.rows, V.total].map(r => [r.year, r.n, r.in, r.out, r.share, r.rAll, r.rIn, r.rShare, r.ratio, ...(left ? [r.left] : [])])];
   const LABEL = {in: `${v.Name} paper`, out: `Non-${v.name} paper`, left: 'Left out'};
   const list = [['Year', 'Paper', 'DOI', 'Journal', 'Authors counted', `${v.Name} authors`, `% ${v.name} authors`, 'Field(s) with the most authors', 'Authors in that field', 'Label'],
     ...V.papers.map(r => [r.p[0], r.p[2], r.p[3], M.journals[r.p[1]], r.n, r.inn, r.n ? r.inn / r.n : null, r.tops.join(' / '), r.top, LABEL[r.label]])];
@@ -457,7 +511,8 @@ async function download() {
   try {
     if (!window.XLSX) await new Promise((ok, fail) => document.head.append(el('script', {src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', onload: ok, onerror: fail})));
     const wb = XLSX.utils.book_new(), wm = XLSX.utils.aoa_to_sheet(main);
-    for (let r = 1; r < main.length; r++) { for (const k of [4, 7]) { const c = wm[XLSX.utils.encode_cell({r, c: k})]; if (c && typeof c.v === 'number') c.z = '0.0%'; } }
+    for (let r = 1; r < main.length; r++) { for (const k of [4, 7]) { const c = wm[XLSX.utils.encode_cell({r, c: k})]; if (c && typeof c.v === 'number') c.z = '0.0%'; }
+      const q = wm[XLSX.utils.encode_cell({r, c: 8})]; if (q && typeof q.v === 'number') q.z = '0.00'; }
     wm['!cols'] = head.map(() => ({wch: 24}));
     XLSX.utils.book_append_sheet(wb, wm, 'Main');
     const wl = XLSX.utils.aoa_to_sheet(list); wl['!cols'] = [{wch: 6}, {wch: 70}, {wch: 28}, {wch: 34}, {wch: 14}, {wch: 14}, {wch: 14}, {wch: 30}, {wch: 14}, {wch: 24}];
@@ -477,7 +532,7 @@ const applyMin = () => { const n = Math.min(500, Math.max(1, Math.floor(Number($
 $('minok').addEventListener('click', applyMin);
 $('minp').addEventListener('keydown', e => { if (e.key === 'Enter') applyMin(); });
 let resizeTimer;
-addEventListener('resize', () => { clearTimeout(resizeTimer); if (DATA) resizeTimer = setTimeout(renderChart, 120); });
+addEventListener('resize', () => { clearTimeout(resizeTimer); if (DATA) resizeTimer = setTimeout(() => { renderChart(); renderRatio(); }, 120); });
 addEventListener('scroll', hideTip, {passive: true});
 
 (async () => {
