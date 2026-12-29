@@ -198,7 +198,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '43278a8f0b0e' || sessionStorage.getItem('panel2-build') === b) return;
+    if (!r.ok || !b || b === '0ad0580c33f5' || sessionStorage.getItem('panel2-build') === b) return;
     sessionStorage.setItem('panel2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -230,7 +230,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <li><b>Non-inclusive</b> = a paper with no bio author.</li>
     <li><b>Age</b> of a reference = year of the paper − year of the reference: how old the cited work was when the paper cited it.</li>
   </ul>
-  <p class="sub" style="margin-top:10px">Preliminary idea; this experiment is supporting data. Repeated for astronomy + planetary science: four tables (inclusive, non-inclusive) × (bio, astro).</p>
+  <p class="sub" style="margin-top:10px">Preliminary idea; this experiment is supporting data. Repeated for space science: four tables (inclusive, non-inclusive) × (bio, space science).</p>
 </section>
 
 <section class="card" id="steps">
@@ -244,7 +244,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <li><b>Table.</b> One row per paper. X<sub>n</sub> = number of the paper's references with a difference of n years. One table for inclusive, one for non-inclusive.</li>
     <li><b>Averages.</b> Years since publication, counted in December 2026, for each paper and each reference. Average over the papers, average over the references, then subtract.</li>
     <li><b>Figure.</b> Number of citations at each age (year of P − year of R), inclusive against non-inclusive.</li>
-    <li><b>Repeat.</b> The same with astronomy + planetary authors in place of bio authors.</li>
+    <li><b>Repeat.</b> The same with space science authors in place of bio authors.</li>
   </ol>
   <p class="caption" id="rules"></p>
 </section>
@@ -283,7 +283,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 const MAXA = 50;   // ages above this are one column in the tables and are left off the figure's axis
 const VERSIONS = {
   bio: {label: 'Bio authors', name: 'bio', field: 'biology', col: 2, col2: 9, src: 7},
-  astro: {label: 'Astronomy + planetary authors', name: 'astro/planetary', field: 'astronomy + planetary science', col: 3, col2: 10, src: 8},
+  astro: {label: 'Space science authors', name: 'space science', field: 'space science', col: 3, col2: 10, src: 8},
 };
 const PUBLISHER = {'International Journal of Astrobiology': 'Cambridge', 'Astrobiology': 'Sage'};
 const full = n => PUBLISHER[n] ? `${n} (${PUBLISHER[n]})` : n;
