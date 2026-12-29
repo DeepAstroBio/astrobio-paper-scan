@@ -186,7 +186,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 
 <div class="wrap">
 <header class="top">
-  <div class="titlerow"><h1>Panel 1<span class="pill">Latest result</span></h1><a class="dl" id="dl" download>Download Excel (.xlsx)</a></div>
+  <div class="titlerow"><h1>Panel 1<span class="pill">Latest result</span></h1></div>
   <p id="lead"></p>
   <nav class="jump" aria-label="On this page">
     <a href="#question">1 · Question</a><a href="#steps">2 · Steps</a><a href="#tables">3 · Tables</a><a href="#figure">4 · Figure</a>
@@ -203,7 +203,6 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <li><b>Q4.</b> How many authors are non-biologists?</li>
   </ul>
   <p class="sub" style="margin-top:10px">Scope: astrobiology journals only. The same table is repeated for astronomy + planetary science, and with a filter on authors with few papers.</p>
-  <p class="finding" id="answer"></p>
 </section>
 
 <section class="card" id="steps">
@@ -226,6 +225,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <label for="minp" style="margin-left:10px">Authors with at least</label>
     <input type="number" id="minp" min="1" max="500" step="1" value="1" style="font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--axis);border-radius:6px;padding:4px 8px;width:76px">
     <span>journal papers</span>
+    <button class="more" id="minok" type="button" style="margin:0">Apply</button>
     <button class="more" id="dlmain" type="button" style="margin:0 0 0 auto">Download this table (.xlsx)</button></div>
   <p class="sub" id="minNote"></p>
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -318,7 +318,6 @@ const hideTip = () => { tip.style.display = 'none'; };
 
 function renderText() {
   $('lead').textContent = `${M.journals.join(' and ')}. Papers published ${M.year_from} to ${M.year_to}. Generated ${M.generated}.`;
-  $('dl').href = DATA.download;
   $('d1').textContent = `List all the astrobiology papers: year, paper, all authors, all references (${num(C.papers)} papers).`;
   $('d2').textContent = `List all the authors of Table 1's papers (${num(C.authors)}). For each: all publications of this author, the journal of each, and the major field = the field with most of the author's journal papers (bio / non-bio).`;
   $('d3').textContent = `List all the referenced papers of Table 1 (${num(C.works)}). For each: journal, and the field of that journal (bio / non-bio).`;
@@ -328,12 +327,7 @@ function renderText() {
 }
 
 function renderAnswer() {
-  const v = VERSIONS[state.version], t = totals(), rows = main().rows;
-  const below = rows.filter(r => r[COL.aPct] != null && r[COL.rPct] != null && r[COL.aPct] < r[COL.rPct]).length;
-  $('answer').replaceChildren(el('b', {text: 'Result. '}),
-    `${M.year_from}–${M.year_to}, all years summed: ${pct(t.aPct, 1)} of authors are ${v.who}; ${pct(t.rPct, 1)} of referenced works are ${v.what}. ` +
-    `The author share is below the referenced share in ${below} of ${rows.length} years. ` +
-    (Math.abs(t.aPct - t.rPct) < 0.03 ? 'The two shares are close: under-representation is not shown by this count.' : ''));
+  const v = VERSIONS[state.version];
   $('figq').textContent = `Share of ${v.who} among authors vs share of ${v.what} among referenced works.`;
   $('lgA').textContent = `% authors ${v.name}`;
   $('lgR').textContent = `% referenced works ${v.name}`;
@@ -451,7 +445,10 @@ async function downloadMain() {
 }
 renderText(); render();
 $('q').addEventListener('input', e => { state.q = e.target.value; state.shown = 100; renderTable(); });
-$('minp').addEventListener('input', e => { const n = Math.floor(Number(e.target.value)); if (n >= 1 && n <= 500) { state.min = n; render(); } });
+// the number takes effect on Apply or Enter, not while typing
+const applyMin = () => { const n = Math.min(500, Math.max(1, Math.floor(Number($('minp').value)) || 1)); $('minp').value = n; state.min = n; render(); };
+$('minok').addEventListener('click', applyMin);
+$('minp').addEventListener('keydown', e => { if (e.key === 'Enter') applyMin(); });
 $('dlmain').addEventListener('click', downloadMain);
 $('more').addEventListener('click', () => { state.shown += 200; renderTable(); });
 let resizeTimer;
