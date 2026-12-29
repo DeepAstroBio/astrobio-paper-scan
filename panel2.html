@@ -197,7 +197,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel2-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '3909ac076ef1' || sessionStorage.getItem('panel2-build') === b) return;
+    if (!r.ok || !b || b === '3a06ddc32ed9' || sessionStorage.getItem('panel2-build') === b) return;
     sessionStorage.setItem('panel2-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -227,7 +227,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   <ul class="qs">
     <li><b>Inclusive</b> = a paper with at least one bio author.</li>
     <li><b>Non-inclusive</b> = a paper with no bio author.</li>
-    <li><b>Age</b> of a paper or a reference = December 2026 − its year of publication.</li>
+    <li><b>Age</b> of a reference = year of the paper − year of the reference: how old the cited work was when the paper cited it.</li>
   </ul>
   <p class="sub" style="margin-top:10px">Preliminary idea; this experiment is supporting data. Repeated for astronomy + planetary science: four tables (inclusive, non-inclusive) × (bio, astro).</p>
 </section>
@@ -240,8 +240,8 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
     <li><b>Divide the papers.</b> Inclusive: at least one bio author. Non-inclusive: no bio author.</li>
     <li><b>Difference in years.</b> For each paper P and each of its references R: year of P − year of R.</li>
     <li><b>Table.</b> One row per paper. X<sub>n</sub> = number of the paper's references with a difference of n years. One table for inclusive, one for non-inclusive.</li>
-    <li><b>Age.</b> Age in December 2026 of each paper and of each reference. Average age of the papers, average age of the references, then subtract.</li>
-    <li><b>Figure.</b> Number of citations at each age of the cited work, inclusive against non-inclusive.</li>
+    <li><b>Averages.</b> Years since publication, counted in December 2026, for each paper and each reference. Average over the papers, average over the references, then subtract.</li>
+    <li><b>Figure.</b> Number of citations at each age (year of P − year of R), inclusive against non-inclusive.</li>
     <li><b>Repeat.</b> The same with astronomy + planetary authors in place of bio authors.</li>
   </ol>
   <p class="caption" id="rules"></p>
@@ -277,8 +277,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
 <div id="tip" role="status"></div>
 
 <script>
-const MAXA = 50;   // differences above this are one column in the tables
-const FMAX = 75;   // the figure's axis stops at this age
+const MAXA = 50;   // ages above this are one column in the tables and are left off the figure's axis
 const VERSIONS = {
   bio: {label: 'Bio authors', name: 'bio', field: 'biology', col: 2, src: 7},
   astro: {label: 'Astronomy + planetary authors', name: 'astro/planetary', field: 'astronomy + planetary science', col: 3, src: 8},
@@ -324,12 +323,12 @@ function view() {
   const mine = DATA.papers.filter(p => J.idx == null || p[1] === J.idx);
   const groups = GROUPS.map(G => {
     const papers = mine.filter(p => p[v.col] === G.g), total = new Array(MAXA + 3).fill(0), full = new Map();
-    // age in the last year of the data (the notes: "age since Dec 2026"): [0 … FMAX, above FMAX]
-    const fig = new Array(FMAX + 2).fill(0); let nFig = 0, sumFig = 0, sumPaper = 0;
+    // years since publication, counted in the last year of the data (the notes: "age since Dec 2026")
+    let nFig = 0, sumFig = 0, sumPaper = 0;
     const rows = papers.map(p => { const b = bins(p); b.forEach((x, i) => { total[i] += x; });
       const back = M.year_to - p[0]; sumPaper += back;
       for (let i = 0; i < p[src].length; i += 2) { const a = p[src][i] + back, c = p[src][i + 1];
-        if (a >= 0) { fig[Math.min(a, FMAX + 1)] += c; nFig += c; sumFig += a * c; } }
+        if (p[src][i] >= 0) { nFig += c; sumFig += a * c; } }
       for (let i = 0; i < p[src].length; i += 2) if (p[src][i] >= 0) full.set(p[src][i], (full.get(p[src][i]) || 0) + p[src][i + 1]);
       return {p, b, n: b.reduce((s, x) => s + x, 0)}; });
     // mean and median over every age from 0 up, not capped at MAXA
@@ -340,7 +339,7 @@ function view() {
     if (n) median = n % 2 ? at((n - 1) / 2) : (at(n / 2 - 1) + at(n / 2)) / 2;
     const upTo = k => ages.reduce((s, [a, c]) => s + (a <= k ? c : 0), 0);
     return {...G, rows, total, n, mean: n ? sum / n : null, median, withRefs: rows.filter(r => r.n).length,
-      fig, nFig, ageRefs: nFig ? sumFig / nFig : null, agePapers: papers.length ? sumPaper / papers.length : null,
+      ageRefs: nFig ? sumFig / nFig : null, agePapers: papers.length ? sumPaper / papers.length : null,
       y5: n ? upTo(5) / n : null, y10: n ? upTo(10) / n : null};
   });
   viewKey = key;
@@ -365,19 +364,19 @@ const hideTip = () => { tip.style.display = 'none'; };
 // ---- figure
 function renderChart() {
   const host = $('chart'), V = view(), share = state.ymode === 'share';
-  const series = V.groups.map(G => ({...G, vals: G.fig.slice(0, FMAX + 1).map(c => share ? (G.nFig ? c / G.nFig : 0) : c)}));
-  const W = host.clientWidth, Ht = 340, m = {l: 56, r: 16, t: 12, b: 42}, n = FMAX + 1;
+  const series = V.groups.map(G => ({...G, vals: G.total.slice(1, MAXA + 2).map(c => share ? (G.n ? c / G.n : 0) : c)}));
+  const W = host.clientWidth, Ht = 340, m = {l: 56, r: 16, t: 12, b: 42}, n = MAXA + 1;
   const top = Math.max(1e-9, ...series.flatMap(s => s.vals));
   const step = (() => { const raw = top / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw); })();
   const ymax = Math.ceil(top / step - 1e-9) * step;
   const x = i => m.l + i * (W - m.l - m.r) / (n - 1), y = val => m.t + (1 - val / ymax) * (Ht - m.t - m.b);
   const fmt = val => share ? pct(val, step < 0.01 ? 1 : 0) : num(Math.round(val));
-  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': `Line chart: ${share ? 'share' : 'number'} of citations at each age of the cited work in December ${M.year_to}, 0 to ${FMAX} years, inclusive and non-inclusive papers. The numbers are in the tables.`});
+  const svg = el('svg', {height: Ht, role: 'img', 'aria-label': `Line chart: ${share ? 'share' : 'number'} of citations at each age of the cited work when it was cited, 0 to ${MAXA} years, inclusive and non-inclusive papers. The numbers are in the tables.`});
   for (let t = 0; t <= ymax + step / 2; t += step)
     svg.append(el('line', {class: t ? 'gridline' : 'axisline', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t)}), el('text', {x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', text: fmt(t)}));
   const every = W < 560 ? 10 : 5;
   for (let i = 0; i < n; i += every) svg.append(el('text', {x: x(i), y: Ht - m.b + 17, 'text-anchor': 'middle', text: i}));
-  svg.append(el('text', {x: (m.l + W - m.r) / 2, y: Ht - 4, 'text-anchor': 'middle', text: `Age of the cited work in December ${M.year_to} (years): ${M.year_to} − year of the reference`}));
+  svg.append(el('text', {x: (m.l + W - m.r) / 2, y: Ht - 4, 'text-anchor': 'middle', text: 'Age of the cited work when cited (years): year of the paper − year of the reference'}));
   const hair = el('line', {class: 'hair', y1: m.t, y2: Ht - m.b, visibility: 'hidden'});
   svg.append(hair);
   const dots = series.map(s => {
@@ -391,8 +390,8 @@ function renderChart() {
     const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - host.getBoundingClientRect().left - m.l) / ((W - m.l - m.r) / (n - 1)))));
     hair.setAttribute('x1', x(i)); hair.setAttribute('x2', x(i)); hair.setAttribute('visibility', 'visible');
     dots.forEach((d, k) => { d.setAttribute('visibility', 'visible'); d.setAttribute('cx', x(i)); d.setAttribute('cy', y(series[k].vals[i])); });
-    showTip(e, `Age ${i} year${i === 1 ? '' : 's'} · published ${M.year_to - i}`, series.map(s => { const c = s.fig[i];
-      return {key: s.key, value: share ? pct(s.nFig ? c / s.nFig : 0, 1) : num(c), name: `${s.name} (${share ? num(c) + ' of ' + num(s.nFig) + ' citations' : pct(s.nFig ? c / s.nFig : 0, 1) + ' of its citations'})`}; }));
+    showTip(e, `Age ${i} year${i === 1 ? '' : 's'}`, series.map(s => { const c = s.total[i + 1];
+      return {key: s.key, value: share ? pct(s.n ? c / s.n : 0, 1) : num(c), name: `${s.name} (${share ? num(c) + ' of ' + num(s.n) + ' citations' : pct(s.n ? c / s.n : 0, 1) + ' of its citations'})`}; }));
   });
   hit.addEventListener('pointerleave', () => { hideTip(); hair.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); });
   svg.append(hit);
@@ -403,15 +402,15 @@ function renderStats() {
   const V = view(), f1 = x => x == null ? '' : x.toFixed(1), th = t => el('th', {class: 'num', text: t, style: 'white-space:normal'});
   $('stats').replaceChildren(el('thead', null,
       el('tr', null, el('th', {rowspan: 2}), el('th', {rowspan: 2, class: 'num', text: 'Papers'}), el('th', {rowspan: 2, class: 'num', text: 'Citations'}),
-        el('th', {colspan: 3, class: 'grp', text: `Average age in December ${M.year_to} (years)`}), el('th', {colspan: 4, class: 'grp', text: 'Year of the paper − year of the reference'})),
-      el('tr', null, ['Papers', 'References', 'References − papers', 'Average', 'Median', '5 years or less', '10 years or less'].map(th))),
+        el('th', {colspan: 3, class: 'grp', text: `Average years since publication (counted in December ${M.year_to})`}), el('th', {colspan: 4, class: 'grp', text: 'Year of the paper − year of the reference'})),
+      el('tr', null, ['Papers', 'References', 'Difference', 'Average', 'Median', '5 years or less', '10 years or less'].map(th))),
     el('tbody', null, V.groups.map(G => el('tr', null, el('td', null, el('i', {class: 'key line ' + G.key, style: 'margin-right:8px'}), G.name),
-      [num(G.rows.length), num(G.nFig), f1(G.agePapers), f1(G.ageRefs), G.ageRefs == null ? '' : f1(G.ageRefs - G.agePapers), f1(G.mean), G.median == null ? '' : String(G.median), pct(G.y5, 1), pct(G.y10, 1)]
+      [num(G.rows.length), num(G.n), f1(G.agePapers), f1(G.ageRefs), G.ageRefs == null ? '' : f1(G.ageRefs - G.agePapers), f1(G.mean), G.median == null ? '' : String(G.median), pct(G.y5, 1), pct(G.y10, 1)]
         .map((t, i) => el('td', {class: 'num' + (i === 2 || i === 5 ? ' grp' : ''), text: t}))))));
-  const over = V.groups.map(G => `${num(G.fig[FMAX + 1])} ${G.name.toLowerCase()}`).join(', '), neg = V.groups.reduce((s, G) => s + G.total[0], 0);
-  $('figNote').textContent = `The axis stops at ${FMAX} years; older citations (${over}) are in the averages. ` +
-    `Average age of the papers: one value per paper. Average age of the references: one value per citation. ` +
-    `${num(neg)} citation${neg === 1 ? '' : 's'} of works dated after the paper are in the figure, not in the four columns on the right. ` +
+  const over = V.groups.map(G => `${num(G.total[MAXA + 2])} ${G.name.toLowerCase()}`).join(', '), neg = V.groups.reduce((s, G) => s + G.total[0], 0);
+  $('figNote').textContent = `The axis stops at ${MAXA} years; older citations (${over}) are in the averages and in the tables. ` +
+    `Difference = references − papers: how many years older the cited works are than the papers. Papers: one value per paper. References: one value per citation. ` +
+    `${num(neg)} citation${neg === 1 ? '' : 's'} of works dated after the paper are left out of the figure and the averages. ` +
     `${num(V.unclassified)} of ${num(V.papers)} papers are not classified (see the note under the steps).`;
 }
 
@@ -443,7 +442,7 @@ function render() {
   seg('version', Object.entries(VERSIONS).map(([k, x]) => [k, x.label]), 'version');
   seg('scope', [['all', 'All references'], ['field', `${v.field[0].toUpperCase() + v.field.slice(1)} journals only`]], 'scope');
   seg('ymode', [['count', 'Number of citations'], ['share', 'Share of the group\'s citations']], 'ymode');
-  $('figq').textContent = `${state.ymode === 'share' ? 'Share' : 'Number'} of citations at each age of the cited work: papers with a ${v.name} author (inclusive) against papers without (non-inclusive). ${scopeText()[0].toUpperCase() + scopeText().slice(1)}.`;
+  $('figq').textContent = `${state.ymode === 'share' ? 'Share' : 'Number'} of citations at each age of the cited work when it was cited: papers with a ${v.name} author (inclusive) against papers without (non-inclusive). ${scopeText()[0].toUpperCase() + scopeText().slice(1)}.`;
   $('lg1').textContent = `Inclusive (at least one ${v.name} author)`;
   $('lg2').textContent = `Non-inclusive (no ${v.name} author)`;
   renderChart(); renderStats(); renderTable();
@@ -454,29 +453,28 @@ async function download() {
   const V = view(), J = JOURNALS()[state.journal], name = `panel2_${J.file}_${state.version}_${state.scope === 'all' ? 'all-refs' : 'field-refs'}`;
   const head = ['Year', 'Paper', 'DOI', 'Journal', 'References counted', ...ageCols()];
   const sheet = G => [head, ...G.rows.map(r => [r.p[0], r.p[4], r.p[5], M.journals[r.p[1]], r.n, ...r.b]), ['All papers', '', '', '', G.total.reduce((s, x) => s + x, 0), ...G.total]];
-  const figCols = [...Array.from({length: FMAX + 1}, (_, i) => String(i)), '> ' + FMAX];
-  const dist = [[`Age in December ${M.year_to} (years)`, 'Year of the reference', ...V.groups.flatMap(G => [`${G.name}: citations`, `${G.name}: share`])],
-    ...figCols.map((c, i) => [c, i <= FMAX ? M.year_to - i : `before ${M.year_to - FMAX}`, ...V.groups.flatMap(G => [G.fig[i], G.nFig ? G.fig[i] / G.nFig : null])]),
+  const dist = [['Age (years): year of the paper − year of the reference', '', ...V.groups.flatMap(G => [`${G.name}: citations`, `${G.name}: share`])],
+    ...ageCols().map((c, i) => [c, '', ...V.groups.flatMap(G => [G.total[i], G.n && i ? G.total[i] / G.n : null])]),
     [], ['', '', ...V.groups.flatMap(G => [G.name, ''])],
-    ['Papers', '', ...V.groups.flatMap(G => [G.rows.length, ''])], ['Citations', '', ...V.groups.flatMap(G => [G.nFig, ''])],
-    [`Average age of the papers in December ${M.year_to} (years)`, '', ...V.groups.flatMap(G => [G.agePapers, ''])],
-    [`Average age of the references in December ${M.year_to} (years)`, '', ...V.groups.flatMap(G => [G.ageRefs, ''])],
-    ['References − papers (years)', '', ...V.groups.flatMap(G => [G.ageRefs == null ? null : G.ageRefs - G.agePapers, ''])],
+    ['Papers', '', ...V.groups.flatMap(G => [G.rows.length, ''])], ['Citations (age 0 or more)', '', ...V.groups.flatMap(G => [G.n, ''])],
+    [`Papers: average years since publication (counted in December ${M.year_to})`, '', ...V.groups.flatMap(G => [G.agePapers, ''])],
+    [`References: average years since publication (counted in December ${M.year_to})`, '', ...V.groups.flatMap(G => [G.ageRefs, ''])],
+    ['Difference: references − papers (years)', '', ...V.groups.flatMap(G => [G.ageRefs == null ? null : G.ageRefs - G.agePapers, ''])],
     ['Year of the paper − year of the reference: average', '', ...V.groups.flatMap(G => [G.mean, ''])],
     ['Year of the paper − year of the reference: median', '', ...V.groups.flatMap(G => [G.median, ''])]];
   const notes = [[`Panel 2: ${VERSIONS[state.version].label}`], [`Journals: ${J.text}, papers published ${M.year_from} to ${M.year_to}. Data generated ${M.generated}.`],
     [`References: ${scopeText()}.`],
     [`Inclusive = at least one ${who()} author. Non-inclusive = every author has a field and none is ${who()}. Other papers are not classified and not listed.`],
     ['Sheets "Inclusive" and "Non-inclusive": columns 0, 1, 2 … = year of the paper minus year of the reference. Column "< 0": references dated after the paper.'],
-    [`Sheet "By age": age = ${M.year_to} minus year of the reference (age in December ${M.year_to}), as in the figure.`],
-    ['Average age of the papers: one value per paper. Average age of the references: one value per citation.'],
+    ['Age = year of the paper minus year of the reference, in every sheet. Shares and averages use the ages of 0 or more.'],
+    ['Difference = references − papers: how many years older the cited works are than the papers. Papers: one value per paper. References: one value per citation.'],
     ['Average and median of "year of the paper − year of the reference" use the differences of 0 or more.']];
   try {
     if (!window.XLSX) await new Promise((ok, fail) => document.head.append(el('script', {src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', onload: ok, onerror: fail})));
     const wb = XLSX.utils.book_new();
     V.groups.forEach(G => { const ws = XLSX.utils.aoa_to_sheet(sheet(G)); ws['!cols'] = head.map((c, i) => ({wch: i === 1 ? 60 : i === 2 ? 28 : i === 3 ? 22 : i === 4 ? 12 : 5})); XLSX.utils.book_append_sheet(wb, ws, G.name); });
     const wd = XLSX.utils.aoa_to_sheet(dist);
-    for (let r = 1; r <= figCols.length; r++) for (const c of [3, 5]) { const x = wd[XLSX.utils.encode_cell({r, c})]; if (x && typeof x.v === 'number') x.z = '0.0%'; }
+    for (let r = 1; r <= ageCols().length; r++) for (const c of [3, 5]) { const x = wd[XLSX.utils.encode_cell({r, c})]; if (x && typeof x.v === 'number') x.z = '0.0%'; }
     wd['!cols'] = dist[0].map((c, i) => ({wch: i ? 22 : 52}));
     XLSX.utils.book_append_sheet(wb, wd, 'By age');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(notes), 'README');
