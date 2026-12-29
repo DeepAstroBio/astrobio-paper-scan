@@ -193,7 +193,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === '31aa538db23c' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === 'e7e42663bd09' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -396,7 +396,7 @@ function renderAnswer() {
 const TABS = () => [
   {name: 'Main table', desc: `Number of distinct authors and of distinct referenced publications per year, ${group().name} vs non-${group().name}, and the ${group().name} share of each. ${group().def} ${JOURNALS()[state.journal].text}. Authors with at least ${state.min} journal paper${state.min > 1 ? 's' : ''}.`},
   {name: 'Table 1 · papers', desc: 'One row per astrobiology paper: year, all authors, all references.', src: 0},
-  {name: 'Table 2 · authors', desc: 'One row per author: number of publications, major field, bio / non-bio. The full publication lists (Table 2b, one row per publication) are too large for this page.', src: 1},
+  {name: 'Table 2 · authors', desc: 'One row per author: number of publications, major field, bio / non-bio, and the same two with the optional rule on (an astrobiology author takes the second field). The full publication lists (Table 2b, one row per publication) are too large for this page.', src: 1},
   {name: 'Table 3 · referenced works', desc: 'One row per referenced work: journal, field, bio / non-bio.', src: 2},
 ];
 function drawTable(cols, rows, totalRow) {
