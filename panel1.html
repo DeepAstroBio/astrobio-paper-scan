@@ -130,6 +130,11 @@ details { margin-top: 12px; }
 details summary { cursor: pointer; color: var(--link); font-size: 13px; }
 .tablewrap { overflow-x: auto; margin-top: 8px; border: 1px solid var(--ring); border-radius: 8px; }
 table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+table.maintable { width: auto; min-width: min(100%, 560px); }
+table.maintable th, table.maintable td { padding: 6px 18px; }
+table.maintable thead th { text-align: center; }
+table.maintable thead th.num { text-align: right; }
+table.maintable .grp { border-left: 1px solid var(--axis); }
 th, td { padding: 5px 9px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
 thead th { background: var(--head); font-weight: 600; white-space: nowrap; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -185,7 +190,7 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--axis); }
   try {
     const r = await fetch('panel1-data/build.json', {cache: 'no-store'});
     const b = (await r.json()).build;
-    if (!r.ok || !b || b === 'a734e1cad044' || sessionStorage.getItem('panel1-build') === b) return;
+    if (!r.ok || !b || b === '15398d14c880' || sessionStorage.getItem('panel1-build') === b) return;
     sessionStorage.setItem('panel1-build', b);   // at most one reload per published build
     await fetch(location.pathname, {cache: 'reload'});
     location.reload();
@@ -356,7 +361,7 @@ function renderAnswer() {
 
 // ---- tables
 const TABS = () => [
-  {name: 'Main table', desc: `Per year: distinct authors and distinct referenced works, ${VERSIONS[state.version].name} vs the rest. Authors with at least ${state.min} journal paper${state.min > 1 ? 's' : ''}.`},
+  {name: 'Main table', desc: `Number of distinct authors and of distinct referenced publications per year, ${VERSIONS[state.version].name} vs non-${VERSIONS[state.version].name}. Authors with at least ${state.min} journal paper${state.min > 1 ? 's' : ''}.`},
   {name: 'Table 1 · papers', desc: 'One row per astrobiology paper: year, all authors, all references.', src: 0},
   {name: 'Table 2 · authors', desc: 'One row per author: number of publications, major field, bio / non-bio. The full publication lists (Table 2b, one row per publication) are too large for this page.', src: 1},
   {name: 'Table 3 · referenced works', desc: 'One row per referenced work: journal, field, bio / non-bio.', src: 2},
@@ -367,6 +372,17 @@ function drawTable(cols, rows, totalRow) {
   $('tbl').replaceChildren(el('table', null, el('thead', null, el('tr', null, cols.map((c, i) => el('th', {text: c, class: numeric[i] ? 'num' : null})))),
     el('tbody', null, rows.map(r => tr(r)), totalRow ? tr(totalRow, 'total') : null)));
 }
+// the main table as sketched in the notes: Year | Authors (in, out) | Publications (in, out), numbers only
+const mainHead = () => { const n = VERSIONS[state.version].name; return [['Year', 'Authors', '', 'Publications', ''], ['', n, 'non-' + n, n, 'non-' + n]]; };
+const mainRows = () => main().rows.map(r => [r[COL.year], r[COL.aIn], r[COL.aOut], r[COL.rIn], r[COL.rOut]]);
+function drawMain() {
+  const [h1, h2] = mainHead();
+  $('tbl').replaceChildren(el('table', {class: 'maintable'},
+    el('thead', null,
+      el('tr', null, el('th', {rowspan: 2, text: h1[0]}), el('th', {colspan: 2, class: 'grp', text: h1[1]}), el('th', {colspan: 2, class: 'grp', text: h1[3]})),
+      el('tr', null, h2.slice(1).map((c, i) => el('th', {class: 'num' + (i % 2 ? '' : ' grp'), text: c})))),
+    el('tbody', null, mainRows().map(r => el('tr', null, r.map((v, i) => el('td', {class: i ? 'num' + (i % 2 ? ' grp' : '') : null, text: i ? num(v) : v})))))));
+}
 async function renderTable() {
   const tabs = TABS(), tab = tabs[state.tab];
   $('tabs').replaceChildren(...tabs.map((t, i) => el('button', {type: 'button', role: 'tab', 'aria-selected': String(i === state.tab),
@@ -374,10 +390,8 @@ async function renderTable() {
     t.name, t.src != null ? el('span', {class: 'n', text: num(DATA.tables[t.src].count)}) : null)));
   $('tdesc').textContent = tab.desc;
   if (tab.src == null) {
-    const m = main(), t = totals(), total = m.cols.map(() => '');
-    Object.assign(total, {[COL.year]: 'All years', [COL.papers]: t.papers, [COL.aIn]: t.aIn, [COL.aOut]: t.aOut, [COL.rIn]: t.rIn, [COL.rOut]: t.rOut, [COL.aPct]: t.aPct, [COL.rPct]: t.rPct});
     $('tbar').style.display = 'none'; $('more').style.display = 'none'; $('tbl').classList.remove('big');
-    drawTable(m.cols, m.rows, total);
+    drawMain();
     return;
   }
   $('tbar').style.display = ''; $('tbl').classList.add('big');
@@ -444,24 +458,29 @@ function render() {
 // Excel file of the main table as shown; a CSV if the spreadsheet library can't be loaded
 async function downloadMain() {
   const m = main(), t = totals(), name = `panel1_main_${state.version}_min${state.min}`;
+  const sketch = [...mainHead(), ...mainRows()];
   const total = m.cols.map(() => null);
   Object.assign(total, {0: 'All years', 1: t.papers, 3: t.aIn, 4: t.aOut, 5: t.rIn, 6: t.rOut, 7: t.aPct, 8: t.rPct});
   const aoa = [m.cols, ...m.rows, total];
   const notes = [[`Panel 1 main table: ${VERSIONS[state.version].label}`], [`Authors with at least ${state.min} journal paper(s)`],
     [`${M.journals.join(' and ')}, papers published ${M.year_from} to ${M.year_to}. Data generated ${M.generated}.`],
-    ['Authors and referenced works are counted once per year and again in every year they appear.']];
+    ['Authors and referenced works are counted once per year and again in every year they appear.'],
+    ['Sheet "Main table": the counts. Sheet "More columns": the same counts with shares, papers per year and what is not counted.']];
   const save = (blob, file) => { const a = el('a', {href: URL.createObjectURL(blob), download: file}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   try {
     if (!window.XLSX) await new Promise((ok, fail) => document.head.append(el('script', {src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', onload: ok, onerror: fail})));
-    const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(aoa);
+    const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(aoa), w0 = XLSX.utils.aoa_to_sheet(sketch);
+    w0['!merges'] = [{s: {r: 0, c: 0}, e: {r: 1, c: 0}}, {s: {r: 0, c: 1}, e: {r: 0, c: 2}}, {s: {r: 0, c: 3}, e: {r: 0, c: 4}}];
+    w0['!cols'] = sketch[0].map((c, i) => ({wch: i ? 22 : 8}));
+    XLSX.utils.book_append_sheet(wb, w0, 'Main table');
     for (let r = 1; r < aoa.length; r++) for (const c of [7, 8, 10]) { const x = ws[XLSX.utils.encode_cell({r, c})]; if (x && typeof x.v === 'number') x.z = '0.0%'; }
     ws['!cols'] = m.cols.map((c, i) => ({wch: i ? 16 : 10}));
-    XLSX.utils.book_append_sheet(wb, ws, 'Main table');
+    XLSX.utils.book_append_sheet(wb, ws, 'More columns');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(notes), 'README');
     XLSX.writeFile(wb, name + '.xlsx');
   } catch {
     const q = v => v == null ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
-    save(new Blob([aoa.map(r => r.map(q).join(',')).join('\n')], {type: 'text/csv'}), name + '.csv');
+    save(new Blob([sketch.map(r => r.map(q).join(',')).join('\n')], {type: 'text/csv'}), name + '.csv');
   }
 }
 renderText(); render();
